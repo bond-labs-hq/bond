@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, test } from "bun:tes
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { parse, stringify } from "smol-toml";
 import * as p from "@clack/prompts";
 
@@ -40,8 +40,17 @@ afterAll(() => {
 	rmSync(home, { recursive: true, force: true });
 });
 
+// A fake coding agent on PATH: `bond setup --yes` stops when none is installed, and these tests
+// must not depend on what the machine has (a CI runner has no agent).
+const fakeAgents = mkdtempSync(join(tmpdir(), "bond-app-test-agents-"));
+writeFileSync(join(fakeAgents, "pi"), "#!/bin/sh\necho 'pi 0.0.0'\n");
+chmodSync(join(fakeAgents, "pi"), 0o755);
+writeFileSync(join(fakeAgents, "pi.cmd"), "@echo pi 0.0.0\r\n");
+afterAll(() => rmSync(fakeAgents, { recursive: true, force: true }));
+
 const env = (extra: Record<string, string> = {}) => ({
 	...process.env,
+	PATH: `${fakeAgents}${delimiter}${process.env.PATH ?? ""}`,
 	BOND_HOME: home,
 	HOME: home,
 	USERPROFILE: home,

@@ -99,7 +99,8 @@ describe("teamRows con engine = hc (git worktrees)", () => {
 	const commit = (file: string, content: string, msg = file) => {
 		writeFileSync(join(repo, file), content);
 		g("add", file);
-		g("commit", "-qm", msg);
+		// Its own identity: a CI runner has no git user configured.
+		g("-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false", "commit", "-qm", msg);
 	};
 
 	beforeEach(() => {
