@@ -4,7 +4,7 @@ Esta es la página para cuando ya sabes lo que quieres hacer y necesitas el deta
 comando, qué escribe y dónde, y por qué funciona así. Si estás empezando, mejor pasa antes por
 los [primeros pasos](getting-started.md) y por [el puesto de trabajo](puesto.md); aquí vendrás
 a consultar cosas concretas. ¿Echas algo en falta o algo no cuadra con lo que ves? Abre un
-[issue en GitHub](https://github.com/jmanuelcorral/bond/issues).
+[issue en GitHub](https://github.com/bond-labs-hq/bond/issues).
 
 ## Comandos
 
@@ -45,7 +45,7 @@ a consultar cosas concretas. ¿Echas algo en falta o algo no cuadra con lo que v
 | `AGENTS.md` | Tus instrucciones para todos los agentes |
 | `state.json` | Lo que detectó la sonda, lo que bond gestiona en cada agente y la última comprobación de versión |
 | `hubs.toml` | Registro global de hubs: los repos asociados a cada uno, para encontrar el hub desde un repo enlazado (`bond hub sync` lo mantiene) |
-| `runtime/<versión>/` | Ficheros que lleva dentro el binario, extraídos; solo se queda la versión en uso |
+| `runtime/<versión>/` | Ficheros que lleva dentro el paquete de npm, extraídos; solo se queda la versión en uso |
 | `catalogs/<host>/<repo>/<commit>/` | Catálogos del equipo por git, uno por commit; `bond catalog clean` los poda |
 | `pi` | Enlace a las Bond Extensions de la versión instalada |
 | `events/` | Registro de eventos de presupuesto (`YYYY-MM-DD.jsonl`, append-only, se purga a los 7 días) |
@@ -694,7 +694,7 @@ lo limita la pasarela; con proveedores en la nube, la cuota.
 | `keys/<endpoint>` | Una clave por fichero, permisos 600 (carpeta 700) |
 | `AGENTS.md` | Tus instrucciones para todos los agentes |
 | `state.json` | Lo que detectó la sonda y lo que bond gestiona en cada agente |
-| `runtime/<versión>/` | Los ficheros que lleva dentro el binario, extraídos |
+| `runtime/<versión>/` | Los ficheros que lleva dentro el paquete de npm, extraídos |
 
 Las claves nunca se copian a la configuración de los agentes: pi las lee con
 `!bond key <endpoint>`, opencode con `{file:~/.bond/keys/<endpoint>}`, Crush con
@@ -1391,29 +1391,24 @@ bun add -g @earendil-works/pi-coding-agent@latest   # pi (si se instaló con bun
 bond setup && bond doctor                       # revalida todo tras actualizar
 ```
 
-`bond update` sustituye el binario si lo instalaste con `install.sh` o `install.ps1`: descarga
-el de la release, comprueba su SHA-256 contra `SHA256SUMS` y prueba que arranca antes de
-cambiarlo. Con Homebrew te dice el comando (`brew update && brew upgrade
-jmanuelcorral/tap/bond`) y con npm también (`npm i -g @jmanuelcorral/bond@X.Y.Z`, publicado
-desde la 1.13.0).
-`--version vX.Y.Z` instala una concreta, también anterior. Venga de donde venga, la versión
-nueva pasa a sus ficheros `~/.bond/pi` y los skills globales que apuntaban a los de otra, y
-borra las versiones viejas de `~/.bond/runtime/`.
+`bond update` mira la última versión publicada en npm (la etiqueta `latest` de
+`@bond-labs-hq/bond`). Si lo instalaste con npm (`npm i -g`), corre
+`npm i -g @bond-labs-hq/bond@X.Y.Z` con la salida de npm a la vista y comprueba después que este
+bond da la versión nueva (si npm instala en otro prefijo global, lo dice en vez de darlo por
+hecho). Con npx te dice el comando (`npx -y @bond-labs-hq/bond@X.Y.Z`) y desde el código, el
+`git pull`. `--version vX.Y.Z` instala una concreta, también anterior; `--dry-run` dice qué
+ejecutaría. La versión nueva pasa a sus ficheros `~/.bond/pi` y los skills globales que
+apuntaban a los de otra, y borra las versiones viejas de `~/.bond/runtime/`.
 
 Al abrir el puesto de trabajo (`bond dev`, `bond team`, o `bond` cuando abre el puesto;
-no sus subcomandos ni la ayuda), bond mira si hay release nueva una vez cada 24 h (la marca va en `~/.bond/state.json`).
+no sus subcomandos ni la ayuda), bond mira si hay versión nueva en npm una vez cada 24 h (la marca va en `~/.bond/state.json`).
 La consulta tiene un tope de ~2 s: sin red o sin respuesta, el arranque sigue sin decir nada.
 Si hay versión nueva, pregunta:
 
-1. **Actualizar ahora**: con el binario de `install.sh`/`install.ps1` hace lo mismo que
-   `bond update` y sigue con la versión nueva; si el binario descargado no arranca, se queda
-   el actual y avisa. Con Homebrew avisa de que `brew update` refresca el índice de todos los
-   taps de la máquina (bond no puede deshacerlo), corre `brew update && brew upgrade
-   jmanuelcorral/tap/bond` con la salida de brew a la vista y sigue con
-   `$(brew --prefix bond)/bin/bond`. Si brew falla (lock, sin red, tap caído) o aún no trae esa
-   versión, se ve el error, no cambia nada y el arranque sigue con la versión que tenías. Con
-   npm o desde el código dice el comando.
-2. **Omitir esa versión**: no la vuelve a nombrar; la siguiente release sí se ofrece. Lo mismo
+1. **Actualizar ahora**: con npm hace lo mismo que `bond update` y sigue con la versión nueva.
+   Si npm falla (permisos en el prefijo global, sin red), se ve el error, no cambia nada y el
+   arranque sigue con la versión que tenías. Con npx o desde el código dice el comando.
+2. **Omitir esa versión**: no la vuelve a nombrar; la siguiente versión sí se ofrece. Lo mismo
    a mano: `bond update --skip vX.Y.Z` (sin tocar la red); `bond update --skip-reset` quita la
    omisión y la versión vuelve a ofrecerse.
 3. **No volver a preguntar**: escribe `[update] auto = false` en `~/.bond/config.toml` (sin
@@ -1421,7 +1416,7 @@ Si hay versión nueva, pregunta:
 
 Intro, o cualquier otra respuesta, deja la pregunta para la próxima comprobación. Sin terminal
 (entrada o salida redirigidas) no pregunta: solo avisa por stderr. `BOND_NO_UPDATE=1` desactiva
-la comprobación del todo; `BOND_RELEASES_URL` cambia de dónde se leen las releases.
+la comprobación del todo; `BOND_REGISTRY_URL` cambia el registro de npm del que se lee.
 
 `bond doctor` enseña cómo está: método de instalación, última comprobación, versión pendiente,
 versión omitida y si se pregunta al arrancar.

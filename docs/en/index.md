@@ -14,10 +14,10 @@ hero:
       link: /en/getting-started
     - theme: alt
       text: View on GitHub
-      link: https://github.com/jmanuelcorral/bond
+      link: https://github.com/bond-labs-hq/bond
     - theme: alt
-      text: Download release
-      link: https://github.com/jmanuelcorral/bond/releases/latest
+      text: View on npm
+      link: https://www.npmjs.com/package/@bond-labs-hq/bond
 
 features:
   - icon: '<span class="feature-badge">$ bond setup</span>'
@@ -62,11 +62,11 @@ needs you.
 ## Install it
 
 ```sh
-brew install jmanuelcorral/tap/bond                                                    # macOS and Linux
-curl -fsSL https://raw.githubusercontent.com/jmanuelcorral/bond/main/install.sh | sh   # without Homebrew
+npx -y @bond-labs-hq/bond-orchestrator@latest setup   # bond, hc and Bond (the desktop app)
+npm i -g @bond-labs-hq/bond                           # or just bond
 ```
 
-On Windows: `powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/jmanuelcorral/bond/main/install.ps1 | iex"`.
+With npm (Node 22.15 or later) on Linux, macOS and Windows.
 
 Then run `bond setup` and off you go. We walk you through it in [Getting started](getting-started.md).
 
@@ -179,8 +179,8 @@ And four more, short ones, on [fluzo](https://github.com/fluzo-labs/fluzo), a re
 
 ## The code, on GitHub
 
-bond is free software (MIT). The source, the [releases](https://github.com/jmanuelcorral/bond/releases)
-and the [changelog](https://github.com/jmanuelcorral/bond/blob/main/CHANGELOG.md) live at
-[github.com/jmanuelcorral/bond](https://github.com/jmanuelcorral/bond). If something does not
-work or you have an idea, open an [issue](https://github.com/jmanuelcorral/bond/issues): it is
+bond is free software (MIT). The source, the [releases](https://github.com/bond-labs-hq/bond/releases)
+and the [changelog](https://github.com/bond-labs-hq/bond/blob/main/CHANGELOG.md) live at
+[github.com/bond-labs-hq/bond](https://github.com/bond-labs-hq/bond). If something does not
+work or you have an idea, open an [issue](https://github.com/bond-labs-hq/bond/issues): it is
 much appreciated.

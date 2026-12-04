@@ -1,54 +1,26 @@
-// offerUpdate(): el aviso de versión nueva al arrancar, contra un servidor de releases falso.
+// offerUpdate(): el aviso de versión nueva al arrancar, contra un registro de npm falso.
 // Cada caso corre en su proceso (test/offer-driver.mts) con un BOND_HOME temporal.
 
 import { afterAll, afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { assetName } from "../cli/update.mts";
+import { fakeNpm, fakeRegistry } from "./npm-fake.mts";
 
 let latest = "v9.1.0";
-let hits = 0;
-const files: Record<string, string> = {};
-const server = Bun.serve({
-	port: 0,
-	async fetch(req) {
-		const path = new URL(req.url).pathname;
-		if (path === "/hang/latest") await Bun.sleep(10_000);
-		if (path === "/releases/latest") {
-			hits++;
-			return new Response(null, { status: 302, headers: { location: `https://example.com/o/r/releases/tag/${latest}` } });
-		}
-		const body = files[path];
-		return body === undefined ? new Response("not found", { status: 404 }) : new Response(body);
-	},
-});
-const base = `http://localhost:${server.port}/releases`;
-afterAll(() => server.stop(true));
-
-/** Publica un "binario" (un script de shell) que responde `--version` con `prints`. */
-function publish(tag: string, prints: string): void {
-	const bin = `#!/bin/sh\n[ "$1" = --version ] && echo ${prints}\nexit 0\n`;
-	const asset = assetName();
-	files[`/releases/download/${tag}/SHA256SUMS`] = `${createHash("sha256").update(bin).digest("hex")}  ${asset}\n`;
-	files[`/releases/download/${tag}/${asset}`] = bin;
-}
+const registry = fakeRegistry(() => latest.slice(1));
+const base = `http://localhost:${registry.server.port}`;
+afterAll(() => registry.server.stop(true));
 
 let home: string;
 let xdg: string;
-let exe: string;
 beforeEach(() => {
 	home = mkdtempSync(join(tmpdir(), "bond-offer-"));
 	// XDG_CONFIG_HOME aparte: sin ello, migrateLegacy() copia el ~/.config/bond real de la
 	// maquina dentro del BOND_HOME temporal y los tests ven una config que no han escrito.
 	xdg = mkdtempSync(join(tmpdir(), "bond-offer-xdg-"));
-	mkdirSync(join(home, "bin"));
-	exe = join(home, "bin", "bond");
-	writeFileSync(exe, "viejo", { mode: 0o755 });
 	latest = "v9.1.0";
-	hits = 0;
+	registry.hits = 0;
 });
 afterEach(() => {
 	rmSync(home, { recursive: true, force: true });
@@ -59,7 +31,7 @@ const HOUR = 3_600_000;
 const T0 = Date.parse("2026-10-22T08:00:00Z");
 
 async function offer(opts: Record<string, unknown> = {}, env: Record<string, string> = {}) {
-	const p = Bun.spawn([process.execPath, join(import.meta.dir, "offer-driver.mts"), JSON.stringify({ base, now: T0, interactive: true, method: "binary", exe, ...opts })], {
+	const p = Bun.spawn([process.execPath, join(import.meta.dir, "offer-driver.mts"), JSON.stringify({ base, now: T0, interactive: true, method: "npm", ...opts })], {
 		env: { ...process.env, BOND_NO_UPDATE: "", BOND_HOME: home, XDG_CONFIG_HOME: xdg, NO_COLOR: "1", ...env },
 		stdout: "pipe",
 		stderr: "pipe",
@@ -80,33 +52,33 @@ describe("cuándo mira", () => {
 		expect(r.out).toContain("2) Omitir la 9.1.0");
 		expect(r.out).toContain("3) No volver a preguntar");
 		expect(state()).toEqual({ checkedAt: new Date(T0).toISOString(), latest: "v9.1.0" });
-		expect(hits).toBe(1);
+		expect(registry.hits).toBe(1);
 	});
 
 	test("dentro de las 24 h no toca la red; pasadas, vuelve a mirar", async () => {
 		await offer();
 		expect((await offer({ now: T0 + 23 * HOUR })).result).toBe("throttled");
-		expect(hits).toBe(1);
+		expect(registry.hits).toBe(1);
 		expect((await offer({ now: T0 + 25 * HOUR })).result).toBe("later");
-		expect(hits).toBe(2);
+		expect(registry.hits).toBe(2);
 	});
 
 	test("BOND_NO_UPDATE=1 no mira", async () => {
 		expect((await offer({}, { BOND_NO_UPDATE: "1" })).result).toBe("off");
-		expect(hits).toBe(0);
+		expect(registry.hits).toBe(0);
 		expect(existsSync(join(home, "state.json"))).toBe(false);
 	});
 
 	test("sin red, el arranque sigue en silencio", async () => {
-		const r = await offer({ base: "http://127.0.0.1:9/releases" });
+		const r = await offer({ base: "http://127.0.0.1:9" });
 		expect(r.result).toBe("offline");
 		expect(r.out + r.err).not.toContain("aviso");
 		expect(state().checkedAt).toBe(new Date(T0).toISOString());
 	});
 
-	test("si las releases no responden, se deja a los ~2 s", async () => {
+	test("si el registro no responde, se deja a los ~2 s", async () => {
 		const start = Date.now();
-		expect((await offer({ base: `http://localhost:${server.port}/hang` })).result).toBe("offline");
+		expect((await offer({ base: `${base}/hang` })).result).toBe("offline");
 		expect(Date.now() - start).toBeLessThan(5000);
 	});
 
@@ -138,7 +110,7 @@ describe("respuestas", () => {
 		expect((await offer({ answer: "3" })).result).toBe("never");
 		expect(config()).toContain("[update]\nauto = false");
 		expect((await offer({ now: T0 + 25 * HOUR })).result).toBe("off");
-		expect(hits).toBe(1);
+		expect(registry.hits).toBe(1);
 	});
 
 	test("«3» respeta el resto de config.toml, comentarios incluidos", async () => {
@@ -152,90 +124,42 @@ describe("respuestas", () => {
 		const r = await offer({ answer: "1", method: "source" });
 		expect(r.result).toBe("manual");
 		expect(r.out).toContain("git -C");
-		expect(readFileSync(exe, "utf8")).toBe("viejo");
 	});
 
-	// El binario falso es un script de shell.
-	test.skipIf(process.platform === "win32")("«1» con el binario instala la versión nueva", async () => {
-		publish("v9.1.0", "9.1.0");
-		const r = await offer({ answer: "1" });
-		expect(r.result).toBe("updated");
-		expect(spawnSync(exe, ["--version"], { encoding: "utf8" }).stdout.trim()).toBe("9.1.0");
-	});
-
-	test.skipIf(process.platform === "win32")("si el binario nuevo no arranca, se queda el actual y avisa", async () => {
-		publish("v9.1.0", "otra-cosa");
-		const r = await offer({ answer: "1" });
-		expect(r.result).toBe("failed");
-		expect(r.err).toContain("no arranca bien");
-		expect(r.err).toContain("Sigues con bond");
-		expect(readFileSync(exe, "utf8")).toBe("viejo");
-	});
-
-	test("«1» con npm da el comando de la versión, no el .tgz de la release", async () => {
-		const r = await offer({ answer: "1", method: "npm" });
+	test("«1» con npx da el comando de npx de la versión", async () => {
+		const r = await offer({ answer: "1", method: "npx" });
 		expect(r.result).toBe("manual");
-		expect(r.out).toContain("npm i -g @jmanuelcorral/bond@9.1.0");
-		expect(r.out).not.toContain("aún no está publicado");
-		expect(r.out).not.toContain(".tgz");
+		expect(r.out).toContain("npx -y @bond-labs-hq/bond@9.1.0");
 	});
 });
 
-/**
- * Un brew falso al principio del PATH: apunta cada llamada en brew.log, `upgrade` pone `upgradeTo`
- * en el bond de su prefijo y, con `fail`, `update` falla como con el lock de otro brew.
- */
-function fakeBrew({ fail = false, upgradeTo = "9.1.0" } = {}): Record<string, string> {
-	const bin = join(home, "fake-bin");
-	const prefix = join(home, "Cellar", "bond");
-	const brewLog = join(home, "brew.log");
-	mkdirSync(bin);
-	mkdirSync(join(prefix, "bin"), { recursive: true });
-	writeFileSync(join(prefix, "version"), "9.0.0\n");
-	writeFileSync(join(prefix, "bin", "bond"), `#!/bin/sh\n[ "$1" = --version ] && cat "${prefix}/version"\n[ "$1" = _runtime ] && echo "bond _runtime" >> "${brewLog}"\nexit 0\n`, { mode: 0o755 });
-	const update = fail ? `echo "Error: Another active Homebrew update process is already in progress." >&2; exit 1` : `echo "Already up-to-date."`;
-	writeFileSync(
-		join(bin, "brew"),
-		`#!/bin/sh\necho "brew $*" >> "${brewLog}"\ncase "$1" in\n  update) ${update} ;;\n  upgrade) echo "==> Upgrading $2"; echo ${upgradeTo} > "${prefix}/version" ;;\n  --prefix) echo "${prefix}" ;;\nesac\n`,
-		{ mode: 0o755 },
-	);
-	return { PATH: `${bin}:${process.env.PATH}` };
-}
-const brewLog = () => (existsSync(join(home, "brew.log")) ? readFileSync(join(home, "brew.log"), "utf8") : "");
-const brewVersion = () => readFileSync(join(home, "Cellar", "bond", "version"), "utf8").trim();
-
-// brew no existe en Windows y el falso es un script de shell.
-describe.skipIf(process.platform === "win32")("«1» con Homebrew", () => {
-	test("avisa de que brew update toca todos los taps, corre brew a la vista y sigue con _runtime", async () => {
-		const r = await offer({ answer: "1", method: "brew" }, fakeBrew());
+// El npm falso es un script de shell.
+describe.skipIf(process.platform === "win32")("«1» con npm", () => {
+	test("corre npm i -g a la vista e instala la versión nueva", async () => {
+		const npm = fakeNpm(home);
+		const r = await offer({ answer: "1", script: npm.script }, npm.env);
 		expect(r.result).toBe("updated");
-		const notice = r.out.indexOf("refresca el índice de todos los taps");
-		expect(notice).toBeGreaterThan(-1);
-		expect(notice).toBeLessThan(r.out.indexOf("Already up-to-date."));
-		expect(r.out).toContain("==> Upgrading jmanuelcorral/tap/bond");
-		expect(brewLog()).toBe(`brew update\nbrew upgrade jmanuelcorral/tap/bond\nbrew --prefix bond\nbond _runtime\n`);
-		expect(brewVersion()).toBe("9.1.0");
-		expect(readFileSync(exe, "utf8")).toBe("viejo");
+		expect(npm.log()).toBe("npm i -g @bond-labs-hq/bond@9.1.0\n");
+		expect(r.out).toContain("added 1 package");
+		expect(npm.version()).toBe("9.1.0");
 	});
 
-	test("si brew falla, se ve su error, no cambia nada y el arranque sigue", async () => {
-		const r = await offer({ answer: "1", method: "brew" }, fakeBrew({ fail: true }));
+	test("si npm falla, se ve su error, no cambia nada y el arranque sigue", async () => {
+		const npm = fakeNpm(home, { fail: true });
+		const r = await offer({ answer: "1", script: npm.script }, npm.env);
 		expect(r.result).toBe("failed");
-		expect(r.err).toContain("Another active Homebrew update process");
-		expect(r.err).toContain("falló brew update");
+		expect(r.err).toContain("EACCES");
+		expect(r.err).toContain("falló npm i -g");
 		expect(r.err).toContain("Sigues con bond");
-		expect(r.out).not.toContain("instalado");
-		expect(brewLog()).toBe("brew update\n");
-		expect(brewVersion()).toBe("9.0.0");
+		expect(npm.version()).toBe("9.0.0");
 		expect(state()).toEqual({ checkedAt: new Date(T0).toISOString(), latest: "v9.1.0" });
-		// Si brew falla antes de escribir nada puede que no exista config.toml: cuenta como «no auto = false».
 		expect(existsSync(join(home, "config.toml")) ? config() : "").not.toContain("auto = false");
 	});
 
-	test("si el tap va por detrás de la release, no dice que ha actualizado", async () => {
-		const r = await offer({ answer: "1", method: "brew" }, fakeBrew({ upgradeTo: "9.0.0" }));
+	test("si npm instala en otro prefijo, no dice que ha actualizado", async () => {
+		const npm = fakeNpm(home, { installs: "9.0.0" });
+		const r = await offer({ answer: "1", script: npm.script }, npm.env);
 		expect(r.result).toBe("failed");
-		expect(r.err).toContain("Homebrew no trae la 9.1.0");
-		expect(brewLog()).not.toContain("_runtime");
+		expect(r.err).toContain("otro prefijo global");
 	});
 });

@@ -1,8 +1,24 @@
 # Cambios
 
-## Sin publicar
+## 1.18.0
 
 - `bond app` usa el orquestador como `bond-orchestrator` (paquete npm `@bond-labs-hq/bond-orchestrator`) y abre Bond, la app de escritorio que ya trae el layout `bond`, sus mods y temas: deja de ejecutar el paso de instalación de layout y mods, y la opción `--token-file` desaparece. `--home` es la carpeta de Bond (`~/.config/bond-app`).
+- **bond se instala solo con npm y pasa a llamarse `@bond-labs-hq/bond`** (repo
+  [bond-labs-hq/bond](https://github.com/bond-labs-hq/bond)). Lo habitual es
+  `npx -y @bond-labs-hq/bond-orchestrator@latest setup`, que instala bond, hc y Bond; para bond
+  solo, `npm i -g @bond-labs-hq/bond` (o `npx -y @bond-labs-hq/bond <comando>`). Desaparecen los
+  binarios de la release, los instaladores `install.sh` e `install.ps1`, la fórmula de Homebrew
+  y el paquete de AUR.
+- `bond update` mira la última versión en el registro de npm (no en las releases de GitHub, que
+  salen antes de que se apruebe el paquete) y, con la instalación global de npm, corre
+  `npm i -g @bond-labs-hq/bond@X.Y.Z` a la vista y comprueba que este bond queda en esa versión;
+  con npx o desde el código dice el comando. El aviso de versión nueva al arrancar también lee
+  npm. `BOND_RELEASES_URL` pasa a `BOND_REGISTRY_URL`.
+- Para pasar a la nueva instalación, quita la anterior: el binario de `install.sh`
+  (`~/.local/bin/bond`) o de `install.ps1` (`%LOCALAPPDATA%\bond\bin\bond.exe`),
+  `brew uninstall bond`, `sudo pacman -R bond-bin` o `npm rm -g @jmanuelcorral/bond`. Después,
+  `npm i -g @bond-labs-hq/bond`. `~/.bond` se conserva. El `bond update` de esas instalaciones
+  no sabe de npm: no encontrará binarios en las releases nuevas.
 
 ## 1.17.1
 

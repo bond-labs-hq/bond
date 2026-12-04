@@ -1,102 +1,131 @@
-// bond update contra un servidor de releases falso (como GitHub: /latest redirige al tag).
+// bond update contra un registro de npm falso y un npm falso en el PATH.
 
 import { afterAll, afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { assetName, compareVersions, downloadVerified, installMethod, latestTag, replaceBinary } from "../cli/update.mts";
+import { compareVersions, installMethod, latestTag, PACKAGE } from "../cli/update.mts";
+import { fakeNpm, fakeRegistry } from "./npm-fake.mts";
 
-const files: Record<string, string> = {};
-const server = Bun.serve({
-	port: 0,
-	fetch(req) {
-		const path = new URL(req.url).pathname;
-		if (path === "/releases/latest") return new Response(null, { status: 302, headers: { location: "https://example.com/o/r/releases/tag/v9.1.0" } });
-		const body = files[path];
-		return body === undefined ? new Response("not found", { status: 404 }) : new Response(body);
-	},
-});
-const base = `http://localhost:${server.port}/releases`;
-afterAll(() => server.stop(true));
-
-function publish(tag: string, assets: Record<string, string>, sums = assets): void {
-	const lines = Object.entries(sums).map(([n, c]) => `${createHash("sha256").update(c).digest("hex")}  ${n}`);
-	files[`/releases/download/${tag}/SHA256SUMS`] = `${lines.join("\n")}\n`;
-	for (const [n, c] of Object.entries(assets)) files[`/releases/download/${tag}/${n}`] = c;
-}
+let latest = "9.1.0";
+const registry = fakeRegistry(() => latest);
+const base = `http://localhost:${registry.server.port}`;
+afterAll(() => registry.server.stop(true));
 
 let dir: string;
 beforeEach(() => {
 	dir = mkdtempSync(join(tmpdir(), "bond-update-"));
+	latest = "9.1.0";
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-describe("versiones y plataformas", () => {
+const DRIVER = join(import.meta.dir, "update-driver.mts");
+
+async function update(opts: Record<string, unknown>, args: string[] = [], env: Record<string, string> = {}) {
+	const p = Bun.spawn([process.execPath, DRIVER, JSON.stringify({ base, ...opts }), ...args], {
+		env: { ...process.env, BOND_HOME: join(dir, "home"), XDG_CONFIG_HOME: join(dir, "xdg"), NO_COLOR: "1", ...env },
+		stdout: "pipe",
+		stderr: "pipe",
+	});
+	const [out, err] = [await new Response(p.stdout).text(), await new Response(p.stderr).text()];
+	return { code: await p.exited, out, err };
+}
+
+describe("versiones", () => {
 	test("compareVersions compara números, no texto", () => {
 		expect(compareVersions("v1.0.10", "1.0.9")).toBeGreaterThan(0);
 		expect(compareVersions("1.1.0", "v1.1.0")).toBe(0);
 		expect(compareVersions("1.0.2", "2.0.0")).toBeLessThan(0);
 	});
 
-	test("assetName da el binario publicado para cada plataforma", () => {
-		expect(assetName("linux", "x64")).toBe("bond-linux-x64");
-		expect(assetName("darwin", "arm64")).toBe("bond-darwin-arm64");
-		expect(assetName("win32", "x64")).toBe("bond-windows-x64.exe");
-		expect(assetName("win32", "arm64")).toBe("bond-windows-x64.exe");
-		expect(() => assetName("freebsd", "x64")).toThrow();
+	test("el paquete es @bond-labs-hq/bond", () => {
+		expect(PACKAGE).toBe("@bond-labs-hq/bond");
 	});
-});
 
-describe("releases", () => {
-	test("latestTag sigue la redirección de /latest", async () => {
+	test("latestTag lee la etiqueta latest de npm, no la de otras etiquetas", async () => {
 		expect(await latestTag(base)).toBe("v9.1.0");
 	});
 
-	test("downloadVerified devuelve el binario si la suma coincide", async () => {
-		publish("v9.1.0", { "bond-linux-x64": "binario" });
-		expect((await downloadVerified("v9.1.0", "bond-linux-x64", base)).toString()).toBe("binario");
-	});
-
-	test("downloadVerified rechaza un binario alterado o que no está en las sumas", async () => {
-		publish("v9.2.0", { "bond-linux-x64": "alterado" }, { "bond-linux-x64": "original" });
-		expect(downloadVerified("v9.2.0", "bond-linux-x64", base)).rejects.toThrow("SHA-256");
-		publish("v9.3.0", { "bond-linux-x64": "x" });
-		expect(downloadVerified("v9.3.0", "bond-darwin-arm64", base)).rejects.toThrow("no aparece");
+	test("latestTag falla con claridad si el paquete no está en el registro", async () => {
+		expect(latestTag(`${base}/otro`)).rejects.toThrow("@bond-labs-hq/bond");
 	});
 });
 
-describe("instalación", () => {
-	test("installMethod distingue código, npm y binario", () => {
-		expect(installMethod(join(dir, "bond"), true)).toBe("source");
-		expect(installMethod(join(dir, "node"), false)).toBe("npm");
-		expect(installMethod(join(dir, "node.exe"), false)).toBe("npm");
-		expect(installMethod(join(dir, "bond"), false)).toBe("binary");
+describe("cómo se instaló", () => {
+	test("installMethod distingue código, npx y npm", () => {
+		expect(installMethod("/repo/bond/cli/main.mts", true)).toBe("source");
+		expect(installMethod("/home/u/.npm/_npx/0a1b2c/node_modules/@bond-labs-hq/bond/bin/bond.mjs", false)).toBe("npx");
+		expect(installMethod("C:\\Users\\u\\AppData\\Local\\npm-cache\\_npx\\0a1b\\node_modules\\@bond-labs-hq\\bond\\bin\\bond.mjs", false)).toBe("npx");
+		expect(installMethod("/usr/local/bin/bond", false)).toBe("npm");
+		expect(installMethod("C:\\Users\\u\\AppData\\Roaming\\npm\\node_modules\\@bond-labs-hq\\bond\\bin\\bond.mjs", false)).toBe("npm");
+	});
+});
+
+// El npm falso es un script de shell.
+describe.skipIf(process.platform === "win32")("bond update con npm", () => {
+	test("instala la última versión con npm i -g, a la vista", async () => {
+		const npm = fakeNpm(dir);
+		const r = await update({ method: "npm", script: npm.script }, [], npm.env);
+		expect(r.code).toBe(0);
+		expect(npm.log()).toBe(`npm i -g ${PACKAGE}@9.1.0\n`);
+		expect(r.out).toContain(`$ npm i -g ${PACKAGE}@9.1.0`);
+		expect(r.out).toContain("added 1 package");
+		expect(r.out + r.err).toContain("bond 9.1.0 instalado con npm");
+		expect(npm.version()).toBe("9.1.0");
 	});
 
-	// Homebrew enlaza bin/bond a Cellar/bond/<versión>/bin/bond (en Windows no hay Homebrew).
-	test.skipIf(process.platform === "win32")("installMethod reconoce Homebrew por el enlace a Cellar", () => {
-		const cellar = join(dir, "Cellar", "bond", "1.0.0", "bin");
-		mkdirSync(cellar, { recursive: true });
-		writeFileSync(join(cellar, "bond"), "");
-		symlinkSync(join(cellar, "bond"), join(dir, "bond"));
-		expect(installMethod(join(dir, "bond"), false)).toBe("brew");
+	test("--version instala esa versión", async () => {
+		const npm = fakeNpm(dir);
+		expect((await update({ method: "npm", script: npm.script }, ["--version", "v9.0.5"], npm.env)).code).toBe(0);
+		expect(npm.log()).toBe(`npm i -g ${PACKAGE}@9.0.5\n`);
 	});
 
-	test("replaceBinary sustituye el ejecutable", () => {
-		writeFileSync(join(dir, "bond"), "viejo");
-		writeFileSync(join(dir, ".bond-new"), "nuevo");
-		replaceBinary(join(dir, ".bond-new"), join(dir, "bond"), "linux");
-		expect(readFileSync(join(dir, "bond"), "utf8")).toBe("nuevo");
-		expect(readdirSync(dir)).toEqual(["bond"]);
+	test("--check y --dry-run no llaman a npm", async () => {
+		const npm = fakeNpm(dir);
+		const check = await update({ method: "npm", script: npm.script }, ["--check"], npm.env);
+		expect(check.code).toBe(0);
+		expect(check.out).toContain("→ 9.1.0");
+		const dry = await update({ method: "npm", script: npm.script }, ["--dry-run"], npm.env);
+		expect(dry.code).toBe(0);
+		expect(dry.out).toContain(`[dry-run] ejecutaría npm i -g ${PACKAGE}@9.1.0`);
+		expect(npm.log()).toBe("");
 	});
 
-	test("en Windows aparta el ejecutable en marcha como .old", () => {
-		writeFileSync(join(dir, "bond.exe"), "viejo");
-		writeFileSync(join(dir, "bond.exe.old"), "más viejo");
-		writeFileSync(join(dir, ".bond-new.exe"), "nuevo");
-		replaceBinary(join(dir, ".bond-new.exe"), join(dir, "bond.exe"), "win32");
-		expect(readFileSync(join(dir, "bond.exe"), "utf8")).toBe("nuevo");
-		expect(readFileSync(join(dir, "bond.exe.old"), "utf8")).toBe("viejo");
+	test("si npm falla, se ve su error y bond sale con error", async () => {
+		const npm = fakeNpm(dir, { fail: true });
+		const r = await update({ method: "npm", script: npm.script }, [], npm.env);
+		expect(r.code).not.toBe(0);
+		expect(r.err).toContain("EACCES");
+		expect(r.err).toContain(`falló npm i -g ${PACKAGE}@9.1.0`);
+	});
+
+	test("si npm instala en otro prefijo, no dice que ha actualizado", async () => {
+		const npm = fakeNpm(dir, { installs: "9.0.0" });
+		const r = await update({ method: "npm", script: npm.script }, [], npm.env);
+		expect(r.code).not.toBe(0);
+		expect(r.err).toContain("otro prefijo global");
+		expect(r.out + r.err).not.toContain("instalado con npm");
+	});
+});
+
+describe("bond update sin npm global", () => {
+	test("con npx dice el comando de npx con el paquete nuevo", async () => {
+		const r = await update({ method: "npx" });
+		expect(r.code).toBe(0);
+		expect(r.out).toContain(`npx -y ${PACKAGE}@9.1.0`);
+		expect(r.out).toContain(`npm i -g ${PACKAGE}`);
+	});
+
+	test("desde el código dice el git pull", async () => {
+		const r = await update({ method: "source" });
+		expect(r.code).toBe(0);
+		expect(r.out).toContain("git -C");
+	});
+
+	test("ya en la última, no hace nada", async () => {
+		latest = "0.0.1";
+		const r = await update({ method: "npm" });
+		expect(r.code).toBe(0);
+		expect(r.out).toContain("más nuevo que la última versión publicada");
 	});
 });

@@ -1,6 +1,6 @@
 /**
  * Piezas del pie de estado de bond (extensions/status-line.ts) que no dependen de pi: los iconos
- * y el reparto de los datos en el ancho del panel. Sin dependencias (en el binario, las
+ * y el reparto de los datos en el ancho del panel. Sin dependencias (en el paquete de npm, las
  * extensiones no tienen node_modules): por eso config.toml se lee aquí a mano, solo [ui] icons.
  */
 

@@ -1,4 +1,5 @@
-# Compila bond en Linux, macOS y Windows y prueba el binario fuera del repo.
+# Pasa tipos y pruebas en Linux, macOS y Windows, construye el paquete de npm y lo prueba fuera
+# del repo con Node (como lo ejecuta quien lo instala con npm).
 name: ci
 
 on:
@@ -14,13 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            target: linux-x64
-          - os: macos-latest
-            target: darwin-arm64
-          - os: windows-latest
-            target: windows-x64
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -30,10 +25,15 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.3
+      # El paquete pide Node >= 22.15: no depender del Node que traiga el runner.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx tsc -p .
       - run: bun test
-      - run: bun scripts/build.mts --targets ${{ matrix.target }} --no-npm
+      - run: bun scripts/build.mts
       # Este repo usa bond: .agents/skills/ y demas deben seguir al catalogo (tras cambiarlo, bond
       # sync). Solo en Linux: en Windows sync copia en vez de enlazar.
       #
@@ -42,44 +42,42 @@ jobs:
       # locale del runner y un bloque commiteado en es contra un runner que detecta en da
       # `sync --check` en falso, como ya paso en la PR #61.
       - name: La config de bond del repo esta al dia
-        if: matrix.target == 'linux-x64'
+        if: runner.os == 'Linux'
         env:
           BOND_HOME: ${{ runner.temp }}/bond-home-sync
           BOND_LANG: es
-        run: dist/bond-linux-x64 sync --check
-      - name: Prueba del binario fuera del repo
+        run: node dist/npm/bin/bond.mjs sync --check
+      - name: Prueba del paquete fuera del repo
         env:
           BOND_HOME: ${{ runner.temp }}/bond-home
         run: |
-          bin="$PWD/dist/bond-${{ matrix.target }}"
-          [ -f "$bin.exe" ] && bin="$bin.exe"
-          "$bin" --version
-          "$bin" init --list
+          bond() { node "$GITHUB_WORKSPACE/dist/npm/bin/bond.mjs" "$@"; }
+          bond --version
+          bond init --list
           repo="${{ runner.temp }}/repo"
           mkdir -p "$repo" && cd "$repo" && git init -q
-          "$bin" init --agents pi,claude,copilot,codex,opencode,crush
-          "$bin" sync --check
+          bond init --agents pi,claude,copilot,codex,opencode,crush
+          bond sync --check
           test -f .claude/skills/code-context/SKILL.md
           test -f .agents/skills/code-context/SKILL.md
           # Catálogo propio: create lo prepara y check lo da por bueno, igual que el de bond.
           cat="${{ runner.temp }}/catalogo"
           mkdir -p "$cat" && cd "$cat" && git init -q
-          "$bin" catalog create --name equipo
+          bond catalog create --name equipo
           test -f mcps/README.md
-          "$bin" catalog check
-          "$bin" catalog check "$GITHUB_WORKSPACE/catalog"
+          bond catalog check
+          bond catalog check "$GITHUB_WORKSPACE/catalog"
       - name: Detecta un agente instalado (en Windows, por su extensión)
         env:
           BOND_HOME: ${{ runner.temp }}/bond-home
         run: |
-          bin="$PWD/dist/bond-${{ matrix.target }}"
-          [ -f "$bin.exe" ] && bin="$bin.exe"
+          bond() { node "$GITHUB_WORKSPACE/dist/npm/bin/bond.mjs" "$@"; }
           fake="$PWD/.fake-agents" && mkdir -p "$fake"   # ruta POSIX también en Git Bash
           if [ "$RUNNER_OS" = Windows ]; then printf '@echo off\r\n' > "$fake/claude.cmd"
           else printf '#!/bin/sh\n' > "$fake/claude" && chmod +x "$fake/claude"; fi
           repo="${{ runner.temp }}/repo-detect"
           mkdir -p "$repo" && cd "$repo" && git init -q
-          PATH="$fake:$PATH" "$bin" init --yes
+          PATH="$fake:$PATH" bond init --yes
           grep -q '"claude"' .bond/bond.toml
           test -f .mcp.json
       - name: Pasa a esta versión lo que usaba los ficheros de otra y borra los viejos
@@ -88,13 +86,13 @@ jobs:
           BOND_HOME: ${{ runner.temp }}/bond-home-refresh
           HOME: ${{ runner.temp }}/home-refresh
         run: |
-          bin="$PWD/dist/bond-${{ matrix.target }}"
+          bond() { node "$GITHUB_WORKSPACE/dist/npm/bin/bond.mjs" "$@"; }
           old="$BOND_HOME/runtime/0.9.0"
           mkdir -p "$old/global/skills/bond-team" "$HOME/.agents/skills"
           ln -s "$old/global/skills/bond-team" "$HOME/.agents/skills/bond-team"
           ln -s "$old" "$BOND_HOME/pi"
-          "$bin" init --list > /dev/null
-          v="$("$bin" --version)"
+          bond init --list > /dev/null
+          v="$(bond --version)"
           [ "$(readlink "$BOND_HOME/pi")" = "$BOND_HOME/runtime/$v" ]
           [ "$(readlink "$HOME/.agents/skills/bond-team")" = "$BOND_HOME/runtime/$v/global/skills/bond-team" ]
           [ ! -e "$old" ]

@@ -23,18 +23,18 @@ async function help(): Promise<void> {
 }
 
 /**
- * Ficheros de bond en disco. Desde el binario se extraen la primera vez de cada versión, y lo
- * que aún usa los de otra versión (tras bond update, brew upgrade...) pasa a estos.
+ * Ficheros de bond en disco. Desde el paquete de npm se extraen la primera vez de cada versión, y
+ * lo que aún usa los de otra versión (tras bond update o npm i -g) pasa a estos.
  * Con `offer` (al abrir el puesto de trabajo), ofrece la versión nueva si la hay.
  */
 async function prepare(opts: { offer?: boolean } = {}): Promise<void> {
 	await assetsDir();
-	const { cleanupOld, offerUpdate, refreshRuntime } = await import("./update.mts");
-	cleanupOld();
+	const { offerUpdate, refreshRuntime } = await import("./update.mts");
 	await refreshRuntime();
-	// Actualizado: los ficheros de esta versión ya no están, así que sigue el binario nuevo.
+	// Actualizado: los ficheros de esta versión ya no están, así que sigue el bond nuevo (mismo
+	// script, que npm acaba de sustituir).
 	if (opts.offer && (await offerUpdate()) === "updated") {
-		process.exit(spawnSync(process.execPath, process.argv.slice(2), { stdio: "inherit" }).status ?? 1);
+		process.exit(spawnSync(process.execPath, process.argv.slice(1), { stdio: "inherit" }).status ?? 1);
 	}
 }
 
@@ -44,7 +44,7 @@ async function main(argv: string[]): Promise<void> {
 	setDryRun(rest.includes("--dry-run"));
 	// bond dev y bond team (no sus subcomandos) abren el puesto de trabajo: ahí se ofrece actualizar.
 	const workstation = !wantsHelp && (cmd === "dev" || (cmd === "team" && !["status", "prompt", "clean"].includes(rest[0] ?? "")));
-	// Desde el binario, los ficheros de bond se extraen la primera vez (salvo para la ayuda).
+	// Desde el paquete de npm, los ficheros de bond se extraen la primera vez (salvo para la ayuda).
 	if (cmd && !["help", "-h", "--help", "version", "--version", "-v", "logo"].includes(cmd)) await prepare({ offer: workstation });
 
 	// `bond` a secas: ejecuta el comando por defecto (por defecto "app" en nuevas instalaciones, "dev" en existentes).
@@ -159,9 +159,6 @@ async function main(argv: string[]): Promise<void> {
 			const u = await import("./update.mts");
 			return wantsHelp ? printHelp(u.UPDATE_HELP) : u.update(rest);
 		}
-		// Lo lanza bond update con el binario nuevo: extrae sus ficheros y limpia (lo hace prepare).
-		case "_runtime":
-			return;
 		case "key":
 			return (await import("./keys.mts")).keyCommand(rest);
 		case "logo":

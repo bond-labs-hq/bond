@@ -410,4 +410,4 @@ orquestador o de cada agente. Los minions hacen
 el trabajo, pero las decisiones siguen siendo tuyas.
 
 ¿Algo no se entiende o no funciona como aquí se cuenta? Abre un issue en
-[github.com/jmanuelcorral/bond/issues](https://github.com/jmanuelcorral/bond/issues) y lo vemos.
+[github.com/bond-labs-hq/bond/issues](https://github.com/bond-labs-hq/bond/issues) y lo vemos.

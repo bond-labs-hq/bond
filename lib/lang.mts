@@ -1,6 +1,6 @@
 /**
  * Idioma de lo que bond imprime por consola: BOND_LANG > [ui] lang de ~/.bond/config.toml >
- * locale del entorno. Sin dependencias (en el binario las extensiones no tienen node_modules):
+ * locale del entorno. Sin dependencias (en el paquete de npm las extensiones no tienen node_modules):
  * config.toml se lee a mano, solo su sección [ui], igual que los iconos del pie.
  *
  * Lo que reciben los agentes (las reglas de cli/instructions.mts) no pasa por aquí: sigue en

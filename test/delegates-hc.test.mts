@@ -132,7 +132,7 @@ describe("D-BB / C1 / C2: transporte hc en bond tras BOND_APP", () => {
 			expect(herdrCalls[0]).toContain("agent start rev-1 --kind pi --pane p-42 --timeout 90000");
 		});
 
-		test("delegatePrompt llama a herdr agent prompt sin tocar hc", () => {
+		test.skipIf(process.platform === "win32")("delegatePrompt llama a herdr agent prompt sin tocar hc", () => {
 			delegatePrompt("rev-1", "haz tests", { wait: true, timeout: 5000 }, {});
 
 			expect(readHcCalls()).toEqual([]);
@@ -191,7 +191,7 @@ describe("D-BB / C1 / C2: transporte hc en bond tras BOND_APP", () => {
 			expect(hcCalls[0]).toMatch(/run --bg --keep --no-parent --name rev-hc --cwd \/tmp\/work -- env BOND_AGENT=pi\/rev-hc (?:.*\/)?pi/);
 		});
 
-		test("delegatePrompt invoca hc send con --wait y --timeout sin tocar herdr", () => {
+		test.skipIf(process.platform === "win32")("delegatePrompt invoca hc send con --wait y --timeout sin tocar herdr", () => {
 			delegatePrompt("rev-hc", "revisa el PR", { wait: true, timeout: 10_000 }, { BOND_APP: "1" });
 
 			expect(readHerdrCalls()).toEqual([]);

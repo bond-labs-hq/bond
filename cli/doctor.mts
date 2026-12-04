@@ -402,9 +402,8 @@ function checkBond(): void {
 }
 
 const updateMethods = (): Record<Method, string> => ({
-	binary: t("doctor.method_binary"),
-	brew: "Homebrew",
 	npm: "npm",
+	npx: "npx",
 	source: t("doctor.method_source"),
 });
 

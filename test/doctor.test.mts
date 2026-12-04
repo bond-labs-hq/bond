@@ -134,31 +134,31 @@ describe("fila del plugin global de agy", () => {
 
 describe("fila de actualizaciones", () => {
 	test("sin ninguna comprobación informa y no falla", () => {
-		const r = updateCheck({ method: "binary", auto: true, version: "1.3.0" });
+		const r = updateCheck({ method: "npm", auto: true, version: "1.3.0" });
 		expect(r.level).toBe("ok");
 		expect(r.name).toBe("actualizaciones");
-		expect(r.detail).toBe("binario · última comprobación: nunca · pendiente: ninguna · omitida: ninguna · aviso al arrancar: sí");
+		expect(r.detail).toBe("npm · última comprobación: nunca · pendiente: ninguna · omitida: ninguna · aviso al arrancar: sí");
 	});
 
 	test("con versión pendiente avisa y da el comando", () => {
-		const r = updateCheck({ method: "brew", auto: true, version: "1.3.0", state: { checkedAt: "2026-10-22T08:00:00.000Z", latest: "v1.4.0" } });
+		const r = updateCheck({ method: "npx", auto: true, version: "1.3.0", state: { checkedAt: "2026-10-22T08:00:00.000Z", latest: "v1.4.0" } });
 		expect(r.level).toBe("warn");
 		expect(r.fix).toBe("bond update");
-		expect(r.detail).toContain("Homebrew");
+		expect(r.detail).toStartWith("npx · ");
 		expect(r.detail).toContain("última comprobación: 2026-10-22 08:00 UTC");
 		expect(r.detail).toContain("pendiente: 1.4.0");
 	});
 
 	test("la pendiente omitida se enseña pero no avisa", () => {
-		const r = updateCheck({ method: "binary", auto: true, version: "1.3.0", state: { checkedAt: "2026-10-22T08:00:00.000Z", latest: "v1.4.0", skipped: "v1.4.0" } });
+		const r = updateCheck({ method: "npm", auto: true, version: "1.3.0", state: { checkedAt: "2026-10-22T08:00:00.000Z", latest: "v1.4.0", skipped: "v1.4.0" } });
 		expect(r.level).toBe("ok");
 		expect(r.detail).toContain("pendiente: 1.4.0");
 		expect(r.detail).toContain("omitida: 1.4.0");
 	});
 
-	test("una release igual o anterior no queda pendiente", () => {
-		expect(updateCheck({ method: "binary", auto: true, version: "1.3.0", state: { latest: "v1.3.0" } }).detail).toContain("pendiente: ninguna");
-		expect(updateCheck({ method: "binary", auto: true, version: "1.3.0", state: { latest: "v1.2.0" } }).detail).toContain("pendiente: ninguna");
+	test("una versión igual o anterior no queda pendiente", () => {
+		expect(updateCheck({ method: "npm", auto: true, version: "1.3.0", state: { latest: "v1.3.0" } }).detail).toContain("pendiente: ninguna");
+		expect(updateCheck({ method: "npm", auto: true, version: "1.3.0", state: { latest: "v1.2.0" } }).detail).toContain("pendiente: ninguna");
 	});
 
 	test("enseña auto = false, BOND_NO_UPDATE y el método", () => {
@@ -169,7 +169,7 @@ describe("fila de actualizaciones", () => {
 	});
 
 	test("una fecha ilegible cuenta como nunca", () => {
-		expect(updateCheck({ method: "binary", auto: true, state: { checkedAt: "ayer" } }).detail).toContain("última comprobación: nunca");
+		expect(updateCheck({ method: "npm", auto: true, state: { checkedAt: "ayer" } }).detail).toContain("última comprobación: nunca");
 	});
 });
 

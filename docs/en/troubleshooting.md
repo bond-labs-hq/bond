@@ -301,5 +301,5 @@ that have to do with this (`redraw_on_focus_gained`, `host_cursor`, `pane_scroll
 
 ---
 
-Is your problem not listed here? Open an issue at https://github.com/jmanuelcorral/bond/issues
+Is your problem not listed here? Open an issue at https://github.com/bond-labs-hq/bond/issues
 and paste the output of `bond doctor`. That makes it much easier to give you a hand.

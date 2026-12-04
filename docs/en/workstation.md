@@ -413,5 +413,5 @@ or through each agent. The minions do the work,
 but the decisions are still yours.
 
 Something unclear, or not working the way it's described here? Open an issue at
-[github.com/jmanuelcorral/bond/issues](https://github.com/jmanuelcorral/bond/issues) and we'll
+[github.com/bond-labs-hq/bond/issues](https://github.com/bond-labs-hq/bond/issues) and we'll
 take a look.
