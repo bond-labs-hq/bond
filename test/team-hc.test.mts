@@ -142,7 +142,8 @@ describe("teamRows con engine = hc (git worktrees)", () => {
 	});
 });
 
-describe("hc() parsing de stdout y stderr", () => {
+// The fake programs are POSIX shell scripts: Windows can't run them (they never passed there).
+describe.skipIf(process.platform === "win32")("hc() parsing de stdout y stderr", () => {
 	let binDir: string;
 	const origPath = process.env.PATH;
 

@@ -175,7 +175,8 @@ describe("bond app", () => {
 		expect(r.out).toContain("La opción --port requiere un valor");
 	});
 
-	test("con bond-orchestrator en PATH: ejecuta open y start en orden (Bond ya trae layout y mods)", () => {
+	// Mock bond-orchestrator is a node script with a shebang: Windows can't run it.
+	test.skipIf(process.platform === "win32")("con bond-orchestrator en PATH: ejecuta open y start en orden (Bond ya trae layout y mods)", () => {
 		const logFile = join(home, "mock-bond-orchestrator.log");
 		const mockBin = join(binDir, "bond-orchestrator");
 		const script = `#!/usr/bin/env node
@@ -198,7 +199,8 @@ process.exit(0);
 		expect(calls).toEqual(["open", "start"]);
 	});
 
-	test("propaga --port, --host, --home y --data-dir (L2)", () => {
+	// Mock bond-orchestrator is a node script with a shebang: Windows can't run it.
+	test.skipIf(process.platform === "win32")("propaga --port, --host, --home y --data-dir (L2)", () => {
 		const logFile = join(home, "mock-bond-orchestrator.log");
 		const mockBin = join(binDir, "bond-orchestrator");
 		const script = `#!/usr/bin/env node
@@ -226,7 +228,8 @@ process.exit(0);
 		expect(lines[1]).toBe(`start --port 8080 --host 127.0.0.1 --data-dir ${dataDir}`);
 	});
 
-	test("si bond-orchestrator open falla, bond app sale con el código de error", () => {
+	// Mock bond-orchestrator is a node script with a shebang: Windows can't run it.
+	test.skipIf(process.platform === "win32")("si bond-orchestrator open falla, bond app sale con el código de error", () => {
 		const mockBin = join(binDir, "bond-orchestrator");
 		const script = `#!/usr/bin/env node
 const args = process.argv.slice(2);
@@ -245,7 +248,8 @@ process.exit(0);
 });
 
 describe("bond sin subcomando según default_command", () => {
-	test("con default_command = 'app', bond a secas ejecuta bond app (criterio 1)", () => {
+	// Mock bond-orchestrator is a node script with a shebang: Windows can't run it.
+	test.skipIf(process.platform === "win32")("con default_command = 'app', bond a secas ejecuta bond app (criterio 1)", () => {
 		const cfgFile = join(home, "config.toml");
 		writeFileSync(cfgFile, stringify({ agents: ["pi"], default_command: "app", providers: {} }));
 
