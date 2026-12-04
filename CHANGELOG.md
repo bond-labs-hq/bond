@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 1.18.0
 
 - `bond app` usa el orquestador como `bond-orchestrator` (paquete npm `@bond-labs-hq/bond-orchestrator`) y abre Bond, la app de escritorio que ya trae el layout `bond`, sus mods y temas: deja de ejecutar el paso de instalación de layout y mods, y la opción `--token-file` desaparece. `--home` es la carpeta de Bond (`~/.config/bond-app`).
 - **bond se instala solo con npm y pasa a llamarse `@bond-labs-hq/bond`** (repo
