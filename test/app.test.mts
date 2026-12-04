@@ -139,19 +139,19 @@ describe("bond app", () => {
 		const r1 = bond(["app", "--help"], { BOND_LANG: "es" });
 		expect(r1.status).toBe(0);
 		expect(r1.out).toContain("Uso: bond app");
-		expect(r1.out).toContain("Arranca bond-app");
+		expect(r1.out).toContain("Abre Bond");
 
 		const r2 = bond(["app", "-h"], { BOND_LANG: "en" });
 		expect(r2.status).toBe(0);
 		expect(r2.out).toContain("Usage: bond app");
-		expect(r2.out).toContain("Starts bond-app");
+		expect(r2.out).toContain("Opens Bond");
 	});
 
-	test("sin bond-app en el PATH falla con código 1 y explica instalación (M3, criterio 4)", () => {
+	test("sin bond-orchestrator en el PATH falla con código 1 y explica instalación (M3, criterio 4)", () => {
 		const r = bond(["app"], { PATH: "/nonexistent-path-for-bond-test", BOND_LANG: "es" });
 		expect(r.status).toBe(1);
-		expect(r.out).toContain("bond-app no está instalado");
-		expect(r.out).toContain("npx -y @jmanuelcorral/bond-app@latest setup");
+		expect(r.out).toContain("bond-orchestrator no está instalado");
+		expect(r.out).toContain("npx -y @bond-labs-hq/bond-orchestrator@latest setup");
 	});
 
 	test("rechaza opciones desconocidas con código 1 (L2)", () => {
@@ -166,9 +166,9 @@ describe("bond app", () => {
 		expect(r.out).toContain("La opción --port requiere un valor");
 	});
 
-	test("con bond-app en PATH: ejecuta install, open y start en orden", () => {
-		const logFile = join(home, "mock-bond-app.log");
-		const mockBin = join(binDir, "bond-app");
+	test("con bond-orchestrator en PATH: ejecuta open y start en orden (Bond ya trae layout y mods)", () => {
+		const logFile = join(home, "mock-bond-orchestrator.log");
+		const mockBin = join(binDir, "bond-orchestrator");
 		const script = `#!/usr/bin/env node
 const fs = require('node:fs');
 const args = process.argv.slice(2);
@@ -186,12 +186,12 @@ process.exit(0);
 
 		expect(existsSync(logFile)).toBe(true);
 		const calls = readFileSync(logFile, "utf8").trim().split("\n");
-		expect(calls).toEqual(["install", "open", "start"]);
+		expect(calls).toEqual(["open", "start"]);
 	});
 
-	test("propaga consistencia de --port/--api, --host, --home y --data-dir (L2)", () => {
-		const logFile = join(home, "mock-bond-app.log");
-		const mockBin = join(binDir, "bond-app");
+	test("propaga --port, --host, --home y --data-dir (L2)", () => {
+		const logFile = join(home, "mock-bond-orchestrator.log");
+		const mockBin = join(binDir, "bond-orchestrator");
 		const script = `#!/usr/bin/env node
 const fs = require('node:fs');
 const args = process.argv.slice(2);
@@ -202,7 +202,7 @@ process.exit(0);
 		chmodSync(mockBin, 0o755);
 
 		const dataDir = join(home, "custom-data");
-		const homeDir = join(home, "custom-herdr-home");
+		const homeDir = join(home, "custom-bond-home");
 		const r = bond(
 			["app", "--port", "8080", "--host", "127.0.0.1", "--data-dir", dataDir, "--home", homeDir],
 			{ PATH: `${binDir}:${process.env.PATH}` }
@@ -210,34 +210,15 @@ process.exit(0);
 		expect(r.status).toBe(0);
 
 		const lines = readFileSync(logFile, "utf8").trim().split("\n");
-		expect(lines).toHaveLength(3);
-		// install recibe --api consistente con port/host, --home y --token-file derivado de data-dir
-		expect(lines[0]).toBe(`install --api http://127.0.0.1:8080/api/v1 --home ${homeDir} --token-file ${join(dataDir, "token")}`);
+		expect(lines).toHaveLength(2);
 		// open recibe --home
-		expect(lines[1]).toBe(`open --home ${homeDir}`);
+		expect(lines[0]).toBe(`open --home ${homeDir}`);
 		// start recibe port, host y data-dir
-		expect(lines[2]).toBe(`start --port 8080 --host 127.0.0.1 --data-dir ${dataDir}`);
+		expect(lines[1]).toBe(`start --port 8080 --host 127.0.0.1 --data-dir ${dataDir}`);
 	});
 
-	test("si bond-app install falla, bond app sale con el código de error", () => {
-		const mockBin = join(binDir, "bond-app");
-		const script = `#!/usr/bin/env node
-const args = process.argv.slice(2);
-if (args[0] === 'install') {
-  console.error("install error simulated");
-  process.exit(42);
-}
-process.exit(0);
-`;
-		writeFileSync(mockBin, script);
-		chmodSync(mockBin, 0o755);
-
-		const r = bond(["app"], { PATH: `${binDir}:${process.env.PATH}` });
-		expect(r.status).toBe(42);
-	});
-
-	test("si bond-app open falla, bond app sale con el código de error", () => {
-		const mockBin = join(binDir, "bond-app");
+	test("si bond-orchestrator open falla, bond app sale con el código de error", () => {
+		const mockBin = join(binDir, "bond-orchestrator");
 		const script = `#!/usr/bin/env node
 const args = process.argv.slice(2);
 if (args[0] === 'open') {
@@ -259,8 +240,8 @@ describe("bond sin subcomando según default_command", () => {
 		const cfgFile = join(home, "config.toml");
 		writeFileSync(cfgFile, stringify({ agents: ["pi"], default_command: "app", providers: {} }));
 
-		const logFile = join(home, "mock-bond-app.log");
-		const mockBin = join(binDir, "bond-app");
+		const logFile = join(home, "mock-bond-orchestrator.log");
+		const mockBin = join(binDir, "bond-orchestrator");
 		const script = `#!/usr/bin/env node
 const fs = require('node:fs');
 const args = process.argv.slice(2);
@@ -274,7 +255,7 @@ process.exit(0);
 		expect(r.status).toBe(0);
 		expect(existsSync(logFile)).toBe(true);
 		const calls = readFileSync(logFile, "utf8").trim().split("\n");
-		expect(calls).toEqual(["install", "open", "start"]);
+		expect(calls).toEqual(["open", "start"]);
 	});
 
 	test("con default_command = 'app', flags globales sueltos o desconocidos se delegan a bond app y se rechazan", () => {

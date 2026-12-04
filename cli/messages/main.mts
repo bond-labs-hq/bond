@@ -24,7 +24,7 @@ Repo
   hub          Sesión del repo hub (repos, bases y enlaces) declarada en hub.toml; check lo revisa
 
 Trabajo diario (Herdr)
-  app            Abre bond-app (orquestador en primer plano y herdr-app)
+  app            Abre Bond y el orquestador en primer plano
   tui [dir]      Puesto de trabajo en terminal Herdr (--agent, --worktree…)
   (sin comando)  Comportamiento por defecto (bond app o puesto de trabajo)
   dev [dir]      Alias de tui
@@ -61,7 +61,7 @@ Repo
   hub          Hub repo session (repos, bases and links) declared in hub.toml; check inspects it
 
 Daily work (Herdr)
-  app            Opens bond-app (foreground orchestrator and herdr-app)
+  app            Opens Bond and the foreground orchestrator
   tui [dir]      Terminal workstation in Herdr (--agent, --worktree…)
   (no command)   Default command (bond app or repo workstation)
   dev [dir]      Alias for tui

@@ -67,8 +67,8 @@ class Bond < Formula
 
   def caveats
     <<~EOS
-      "bond app" necesita bond-app, que el binario independiente no incluye:
-        npm install -g @jmanuelcorral/bond-app
+      "bond app" necesita bond-orchestrator, que el binario independiente no incluye:
+        npm install -g @bond-labs-hq/bond-orchestrator
     EOS
   end
 
@@ -91,7 +91,7 @@ url="https://github.com/${REPO}"
 license=('MIT')
 provides=('bond')
 conflicts=('bond')
-optdepends=('npm: "bond app" necesita bond-app, que no se distribuye por AUR: npm install -g @jmanuelcorral/bond-app')
+optdepends=('npm: "bond app" necesita bond-orchestrator, que no se distribuye por AUR: npm install -g @bond-labs-hq/bond-orchestrator')
 # Los binarios de Bun llevan su contenido al final del ejecutable: strip los rompe.
 options=('!strip' '!debug')
 source_x86_64=("bond-\${pkgver}-x86_64::${url("bond-linux-x64").replace(version, "${pkgver}")}")
@@ -104,8 +104,8 @@ sha256sums_aarch64=('${sha("bond-linux-arm64")}')
 package() {
   install -Dm755 "\${srcdir}/bond-\${pkgver}-\${CARCH}" "\${pkgdir}/usr/bin/bond"
   install -Dm644 "\${srcdir}/LICENSE-\${pkgver}" "\${pkgdir}/usr/share/licenses/\${pkgname}/LICENSE"
-  echo "'bond app' necesita bond-app, que el binario independiente no incluye:"
-  echo "  npm install -g @jmanuelcorral/bond-app"
+  echo "'bond app' necesita bond-orchestrator, que el binario independiente no incluye:"
+  echo "  npm install -g @bond-labs-hq/bond-orchestrator"
 }
 `;
 mkdirSync(join(ROOT, "packaging", "aur"), { recursive: true });
