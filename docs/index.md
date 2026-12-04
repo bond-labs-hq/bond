@@ -14,10 +14,10 @@ hero:
       link: /getting-started
     - theme: alt
       text: Ver en GitHub
-      link: https://github.com/jmanuelcorral/bond
+      link: https://github.com/bond-labs-hq/bond
     - theme: alt
       text: Descargar release
-      link: https://github.com/jmanuelcorral/bond/releases/latest
+      link: https://github.com/bond-labs-hq/bond/releases/latest
 
 features:
   - icon: '<span class="feature-badge">$ bond setup</span>'
@@ -63,10 +63,10 @@ trabajando, quién ha terminado y quién te necesita.
 
 ```sh
 brew install jmanuelcorral/tap/bond                                                    # macOS y Linux
-curl -fsSL https://raw.githubusercontent.com/jmanuelcorral/bond/main/install.sh | sh   # sin Homebrew
+curl -fsSL https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.sh | sh   # sin Homebrew
 ```
 
-En Windows: `powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/jmanuelcorral/bond/main/install.ps1 | iex"`.
+En Windows: `powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.ps1 | iex"`.
 
 Después, `bond setup` y a correr. Te lo contamos paso a paso en [Primeros pasos](getting-started.md).
 
@@ -175,7 +175,7 @@ Y cuatro más, cortos, sobre [fluzo](https://github.com/fluzo-labs/fluzo), un pr
 
 ## El código, en GitHub
 
-bond es software libre (MIT). El código, las [releases](https://github.com/jmanuelcorral/bond/releases)
-y el [registro de cambios](https://github.com/jmanuelcorral/bond/blob/main/CHANGELOG.md) están en
-[github.com/jmanuelcorral/bond](https://github.com/jmanuelcorral/bond). Si algo no funciona o se te
-ocurre una mejora, abre un [issue](https://github.com/jmanuelcorral/bond/issues): se agradece.
+bond es software libre (MIT). El código, las [releases](https://github.com/bond-labs-hq/bond/releases)
+y el [registro de cambios](https://github.com/bond-labs-hq/bond/blob/main/CHANGELOG.md) están en
+[github.com/bond-labs-hq/bond](https://github.com/bond-labs-hq/bond). Si algo no funciona o se te
+ocurre una mejora, abre un [issue](https://github.com/bond-labs-hq/bond/issues): se agradece.

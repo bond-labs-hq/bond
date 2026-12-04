@@ -4,7 +4,7 @@ This is the page for when you already know what you want to do and need the deta
 command, what it writes and where, and why it works that way. If you are just starting, go
 through [getting started](getting-started.md) and [the workstation](workstation.md) first;
 you will come back here to look things up. Missing something, or something does not match what
-you see? Open an [issue on GitHub](https://github.com/jmanuelcorral/bond/issues).
+you see? Open an [issue on GitHub](https://github.com/bond-labs-hq/bond/issues).
 
 ## Commands
 
@@ -1380,7 +1380,7 @@ bond setup && bond doctor                       # revalidates everything after u
 `bond update` replaces the binary if you installed it with `install.sh` or `install.ps1`: it downloads
 the release's binary, checks its SHA-256 against `SHA256SUMS` and tests that it starts before
 swapping it. With Homebrew it tells you the command (`brew update && brew upgrade
-jmanuelcorral/tap/bond`), and with npm too (`npm i -g @jmanuelcorral/bond@X.Y.Z`, published
+jmanuelcorral/tap/bond`), and with npm too (`npm i -g @bond-labs-hq/bond@X.Y.Z`, published
 since 1.13.0).
 `--version vX.Y.Z` installs a specific one, including an older one. Wherever it comes from, the new
 version moves `~/.bond/pi` and the global skills that pointed to another version's files over to its own, and

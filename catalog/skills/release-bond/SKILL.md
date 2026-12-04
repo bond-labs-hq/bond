@@ -69,15 +69,15 @@ are in Spanish; commits and this skill are in English.
      --jq 'if .isDraft then "DRAFT - no continuar" else ([.assets[].name] | sort | join(" ")) end'
    ```
    Expect exactly: `SHA256SUMS bond-darwin-arm64 bond-darwin-x64 bond-linux-arm64
-   bond-linux-x64 bond-windows-x64.exe jmanuelcorral-bond-$v.tgz`. A missing asset means the job
+   bond-linux-x64 bond-windows-x64.exe bond-labs-hq-bond-$v.tgz`. A missing asset means the job
    did not finish or died halfway - step 3 must not run.
 4. Check the sums against what is actually downloadable (not against what CI logged):
    ```bash
    mkdir -p /tmp/bond-verify && cd /tmp/bond-verify
-   base="https://github.com/jmanuelcorral/bond/releases/download/$tag"
+   base="https://github.com/bond-labs-hq/bond/releases/download/$tag"
    curl -fsSLO "$base/SHA256SUMS"
-   for f in bond-linux-x64 "jmanuelcorral-bond-$v.tgz"; do curl -fsSLO "$base/$f"; done
-   for f in bond-linux-x64 "jmanuelcorral-bond-$v.tgz"; do grep -F " $f" SHA256SUMS | sha256sum -c -; done
+   for f in bond-linux-x64 "bond-labs-hq-bond-$v.tgz"; do curl -fsSLO "$base/$f"; done
+   for f in bond-linux-x64 "bond-labs-hq-bond-$v.tgz"; do grep -F " $f" SHA256SUMS | sha256sum -c -; done
    ```
    On macOS use `shasum -a 256 -c -`. Any mismatch: stop, the release is broken.
 
@@ -139,7 +139,7 @@ has its own history, its own CI (`brew.yml`) and its own mistakes.
 | Release created with missing assets | Do not run `packaging.mts`. `gh run rerun <id>` re-uploads every asset with `--clobber` - do not delete the release or upload assets by hand to patch it. |
 | `packaging/` generated from a stale or wrong `SHA256SUMS` | Re-run `bun scripts/packaging.mts` after the release is correct and commit the fix. Never edit the generated files. |
 | Tap pushed with a wrong formula | `git revert` the tap commit (never force-push), fix, redo step 4. A bad formula breaks `brew upgrade` for everyone. |
-| npm publish failed but the release is fine | The GitHub release stands on its own. Fix the cause and rerun the job; npm rejects a re-publish of an existing version, so if a broken tarball got published, `npm deprecate @jmanuelcorral/bond@X.Y.Z "<reason>"` and ship a patch. |
+| npm publish failed but the release is fine | The GitHub release stands on its own. Fix the cause and rerun the job; npm rejects a re-publish of an existing version, so if a broken tarball got published, `npm deprecate @bond-labs-hq/bond@X.Y.Z "<reason>"` and ship a patch. |
 
 ## Follow-up work not covered by this run
 
@@ -152,9 +152,9 @@ has its own history, its own CI (`brew.yml`) and its own mistakes.
   created**, and it only becomes validated by a publish that actually goes through it: the first
   OIDC publish after configuring it must happen within that window.
 - **Do not reintroduce an npm token.** The workflow writes only
-  `@jmanuelcorral:registry=https://registry.npmjs.org/` into `$HOME/.npmrc` - no auth line - so
+  `@bond-labs-hq:registry=https://registry.npmjs.org/` into `$HOME/.npmrc` - no auth line - so
   npm authenticates with the runner's OIDC token. A scoped registry line is still required:
-  a stray `@jmanuelcorral:registry` entry pointing at `npm.pkg.github.com` would otherwise win
+  a stray `@bond-labs-hq:registry` entry pointing at `npm.pkg.github.com` would otherwise win
   over `npm publish --registry=...`. If a release ever lands in GitHub Packages instead of
   npmjs.com, look there first.
 - **`npm publish --dry-run` needs no credentials**: it prints the tarball contents and the target
@@ -162,7 +162,7 @@ has its own history, its own CI (`brew.yml`) and its own mistakes.
 - **The "not published yet" messages were flipped after 1.13.0**, the first real npm publish:
   `update.manual_npm` in `cli/messages/update.mts` (both locales), the comment above
   `manualCommand` in `cli/update.mts` and the update sections of `docs/reference.md` and
-  `docs/en/reference.md` now give `npm i -g @jmanuelcorral/bond@<version>`. If npm ever stops
+  `docs/en/reference.md` now give `npm i -g @bond-labs-hq/bond@<version>`. If npm ever stops
   publishing, fix the publish - do not put the old wording back.
 - **No `NPM_TOKEN` anymore.** The 1.15.0 publish failed with `EOTP`/`E403`: npm preferred the
   token in `~/.npmrc` over OIDC, and the package's 2FA policy rejected it (a token that passes

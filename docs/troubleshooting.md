@@ -299,5 +299,5 @@ tienen que ver con esto (`redraw_on_focus_gained`, `host_cursor`, `pane_scrollba
 
 ---
 
-¿Tu problema no aparece aquí? Abre un issue en https://github.com/jmanuelcorral/bond/issues y
+¿Tu problema no aparece aquí? Abre un issue en https://github.com/bond-labs-hq/bond/issues y
 pega la salida de `bond doctor`. Con eso es mucho más fácil echarte una mano.

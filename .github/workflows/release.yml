@@ -59,7 +59,7 @@ jobs:
         run: |
           v="${GITHUB_REF_NAME#v}"
           awk -v v="$v" '$0 == "## " v {on=1; next} /^## / && on {exit} on' CHANGELOG.md > notes.md
-          printf '\n## Instalar\n\n```sh\ncurl -fsSL https://raw.githubusercontent.com/jmanuelcorral/bond/main/install.sh | sh\n```\n\nWindows: `irm https://raw.githubusercontent.com/jmanuelcorral/bond/main/install.ps1 | iex`\n' >> notes.md
+          printf '\n## Instalar\n\n```sh\ncurl -fsSL https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.sh | sh\n```\n\nWindows: `irm https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.ps1 | iex`\n' >> notes.md
       - name: Crear la release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -84,7 +84,7 @@ jobs:
       # entonces cuando la version queda publica. Autentificacion en dos rutas: si el secret
       # NPM_TOKEN esta definido, se escribe en ~/.npmrc (ya no hace falta bypass de 2FA); si no,
       # no se escribe ningun token y npm autentifica por OIDC: el trusted publisher de npmjs
-      # (repo jmanuelcorral/bond, workflow release.yml) debe tener permiso para 'npm stage
+      # (repo bond-labs-hq/bond, workflow release.yml) debe tener permiso para 'npm stage
       # publish'. El token llega por variable de entorno y solo se redirige al .npmrc: nunca se
       # imprime. Con --loglevel verbose el log muestra la ruta de autentificacion usada.
       # El stage-id se extrae de la salida del propio stage publish ('+ nombre@version (staged
@@ -97,7 +97,7 @@ jobs:
           set -o pipefail
           # Registry explicito: una config de scope rara (p.ej. el scope apuntando a
           # npm.pkg.github.com) no debe desviar la publicacion.
-          printf '@jmanuelcorral:registry=https://registry.npmjs.org/\n' > "$HOME/.npmrc"
+          printf '@bond-labs-hq:registry=https://registry.npmjs.org/\n' > "$HOME/.npmrc"
           if [ -n "$NPM_TOKEN" ]; then
             echo "autenticacion npm: NPM_TOKEN (stage publish no pide 2FA ni bypass)"
             printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" >> "$HOME/.npmrc"

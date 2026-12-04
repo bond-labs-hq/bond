@@ -40,12 +40,12 @@ On Linux and macOS, the quickest route is the install script. If you prefer Home
 too:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/jmanuelcorral/bond/main/install.sh | sh   # Linux, macOS
+curl -fsSL https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.sh | sh   # Linux, macOS
 brew install jmanuelcorral/tap/bond                                                    # or Homebrew
 ```
 
 If you're on Windows, open a terminal and run this:
-`powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/jmanuelcorral/bond/main/install.ps1 | iex"`.
+`powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.ps1 | iex"`.
 
 With bond installed, the next step is to configure the machine:
 
@@ -261,4 +261,4 @@ one up:
 Next stop: [reference.md](reference.md) for the full reference.
 
 If anything in this guide isn't clear or doesn't work the way it says, open an issue at
-https://github.com/jmanuelcorral/bond/issues and we'll take a look.
+https://github.com/bond-labs-hq/bond/issues and we'll take a look.

@@ -22,7 +22,7 @@ export const updateHelp = (): string => t("update.help");
 export const UPDATE_HELP = updateHelp();
 
 /** Releases de bond; BOND_RELEASES_URL las cambia (pruebas, espejos). */
-const releases = () => (process.env.BOND_RELEASES_URL || "https://github.com/jmanuelcorral/bond/releases").replace(/\/+$/, "");
+const releases = () => (process.env.BOND_RELEASES_URL || "https://github.com/bond-labs-hq/bond/releases").replace(/\/+$/, "");
 
 /** Compara dos versiones X.Y.Z (con o sin "v"): <0, 0 o >0. */
 export function compareVersions(a: string, b: string): number {

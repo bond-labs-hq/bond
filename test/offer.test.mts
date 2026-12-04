@@ -175,7 +175,7 @@ describe("respuestas", () => {
 	test("«1» con npm da el comando de la versión, no el .tgz de la release", async () => {
 		const r = await offer({ answer: "1", method: "npm" });
 		expect(r.result).toBe("manual");
-		expect(r.out).toContain("npm i -g @jmanuelcorral/bond@9.1.0");
+		expect(r.out).toContain("npm i -g @bond-labs-hq/bond@9.1.0");
 		expect(r.out).not.toContain("aún no está publicado");
 		expect(r.out).not.toContain(".tgz");
 	});

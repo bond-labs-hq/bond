@@ -12,12 +12,12 @@
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
 <p align="center">
-  <a href="https://github.com/jmanuelcorral/bond/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/jmanuelcorral/bond/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/jmanuelcorral/bond/releases/latest"><img alt="Última release" src="https://img.shields.io/github/v/release/jmanuelcorral/bond?label=release&color=0ea5e9"></a>
-  <a href="https://github.com/jmanuelcorral/bond/releases"><img alt="Descargas" src="https://img.shields.io/github/downloads/jmanuelcorral/bond/total?color=6366f1"></a>
+  <a href="https://github.com/bond-labs-hq/bond/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/bond-labs-hq/bond/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/bond-labs-hq/bond/releases/latest"><img alt="Última release" src="https://img.shields.io/github/v/release/bond-labs-hq/bond?label=release&color=0ea5e9"></a>
+  <a href="https://github.com/bond-labs-hq/bond/releases"><img alt="Descargas" src="https://img.shields.io/github/downloads/bond-labs-hq/bond/total?color=6366f1"></a>
   <a href="https://github.com/jmanuelcorral/homebrew-tap"><img alt="Homebrew" src="https://img.shields.io/badge/brew-jmanuelcorral%2Ftap%2Fbond-fbb040?logo=homebrew&logoColor=white"></a>
   <img alt="Linux, macOS y Windows" src="https://img.shields.io/badge/Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-555?logo=linux&logoColor=white">
-  <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/github/license/jmanuelcorral/bond?color=22c55e"></a>
+  <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/github/license/bond-labs-hq/bond?color=22c55e"></a>
   <a href="https://josecorral.dev/bond/"><img alt="Documentación" src="https://img.shields.io/badge/docs-josecorral.dev%2Fbond-2dd4bf"></a>
 </p>
 
@@ -71,7 +71,7 @@ buscador). En el repo:
 
 ```sh
 # Linux y macOS
-curl -fsSL https://raw.githubusercontent.com/jmanuelcorral/bond/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.sh | sh
 
 # Homebrew (macOS y Linux)
 brew install jmanuelcorral/tap/bond
@@ -79,13 +79,13 @@ brew install jmanuelcorral/tap/bond
 
 ```powershell
 # Windows
-powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/jmanuelcorral/bond/main/install.ps1 | iex"
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.ps1 | iex"
 ```
 
-Los instaladores descargan el binario de la [última release](https://github.com/jmanuelcorral/bond/releases/latest)
+Los instaladores descargan el binario de la [última release](https://github.com/bond-labs-hq/bond/releases/latest)
 y comprueban su SHA-256. Después: `bond setup`. Para actualizar: `bond update`.
 
-Desde el código (Node 22.18 o más): `git clone https://github.com/jmanuelcorral/bond && cd bond && npm ci --ignore-scripts && bin/bond setup`.
+Desde el código (Node 22.18 o más): `git clone https://github.com/bond-labs-hq/bond && cd bond && npm ci --ignore-scripts && bin/bond setup`.
 
 ## Multiagente
 
@@ -107,7 +107,7 @@ un agente.
 
 ### Dentro de bond-app (`BOND_APP=1`)
 
-En el contenedor de un run de [bond-app](https://github.com/jmanuelcorral/bond-app) (su imagen
+En el contenedor de un run de [bond-app](https://github.com/bond-labs-hq/bond-app) (su imagen
 declara `BOND_APP=1`), bond usa **hc** (herdr-core) en vez de Herdr clásico:
 
 - `bond tui --agent <x>` no levanta Herdr: abre el agente en la terminal hc en la que se

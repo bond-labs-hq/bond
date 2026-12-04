@@ -4,7 +4,7 @@ Esta es la página para cuando ya sabes lo que quieres hacer y necesitas el deta
 comando, qué escribe y dónde, y por qué funciona así. Si estás empezando, mejor pasa antes por
 los [primeros pasos](getting-started.md) y por [el puesto de trabajo](puesto.md); aquí vendrás
 a consultar cosas concretas. ¿Echas algo en falta o algo no cuadra con lo que ves? Abre un
-[issue en GitHub](https://github.com/jmanuelcorral/bond/issues).
+[issue en GitHub](https://github.com/bond-labs-hq/bond/issues).
 
 ## Comandos
 
@@ -1394,7 +1394,7 @@ bond setup && bond doctor                       # revalida todo tras actualizar
 `bond update` sustituye el binario si lo instalaste con `install.sh` o `install.ps1`: descarga
 el de la release, comprueba su SHA-256 contra `SHA256SUMS` y prueba que arranca antes de
 cambiarlo. Con Homebrew te dice el comando (`brew update && brew upgrade
-jmanuelcorral/tap/bond`) y con npm también (`npm i -g @jmanuelcorral/bond@X.Y.Z`, publicado
+jmanuelcorral/tap/bond`) y con npm también (`npm i -g @bond-labs-hq/bond@X.Y.Z`, publicado
 desde la 1.13.0).
 `--version vX.Y.Z` instala una concreta, también anterior. Venga de donde venga, la versión
 nueva pasa a sus ficheros `~/.bond/pi` y los skills globales que apuntaban a los de otra, y

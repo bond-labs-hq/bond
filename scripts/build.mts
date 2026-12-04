@@ -74,14 +74,14 @@ if (!args.includes("--no-npm")) {
 		join(npm, "package.json"),
 		`${JSON.stringify(
 			{
-				name: "@jmanuelcorral/bond",
+				name: "@bond-labs-hq/bond",
 				version,
 				description: pkg.description,
 				license: pkg.license,
 				type: "module",
 				bin: { bond: "bin/bond.mjs" },
 				engines: { node: ">=22.15.0" },
-				repository: { type: "git", url: "https://github.com/jmanuelcorral/bond.git" },
+				repository: { type: "git", url: "https://github.com/bond-labs-hq/bond.git" },
 				files: ["bond.mjs", "bin"],
 			},
 			null,

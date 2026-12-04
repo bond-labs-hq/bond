@@ -1,13 +1,13 @@
 ---
 id: "2026-11-04-el-nombre-npm-de-bond-es-jmanuelcorral-bond"
 title: "El nombre npm de bond es @jmanuelcorral/bond"
-status: "accepted"
+status: "superseded"
 date: "2026-11-04"
 decided_by: "agent:pi/gru"
-accepted_by: "para #66 usa @jmanuelcorral/bond como nombre npm"
+accepted_by: "usuario, 2026-12-04: «@bond-labs-hq/bond (Recomendado)» y «Sí, solo npm/npx (Recomendado)» (bond-hub: 2026-12-04-todo-se-instala-con-npm-npx-sin-binarios-de-bond-instaladores-curl-homebrew-ni-aur)"
 accepted_via: "user"
 supersedes: ""
-superseded_by: ""
+superseded_by: "2026-12-04-bond-se-publica-como-bond-labs-hq-bond-y-solo-se-instala-con-npm-npx"
 links:
   - "branch: main"
   - "head: 89b16f6"

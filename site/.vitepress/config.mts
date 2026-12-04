@@ -5,7 +5,7 @@
 
 import { defineConfig, type DefaultTheme } from "vitepress";
 
-const REPO = "https://github.com/jmanuelcorral/bond";
+const REPO = "https://github.com/bond-labs-hq/bond";
 
 /** Anclas como las de GitHub: los enlaces #sección de docs/ valen en los dos sitios. */
 const slugify = (s: string) =>
@@ -57,7 +57,7 @@ const es: DefaultTheme.Config = {
 	// de fuera (REPO), de ahí la URL escrita.
 	editLink: {
 		pattern: ({ filePath }) =>
-			`https://github.com/jmanuelcorral/bond/edit/main/docs/${filePath === "workstation.md" ? "puesto.md" : filePath === "whats-new.md" ? "novedades.md" : filePath}`,
+			`https://github.com/bond-labs-hq/bond/edit/main/docs/${filePath === "workstation.md" ? "puesto.md" : filePath === "whats-new.md" ? "novedades.md" : filePath}`,
 		text: "Editar esta página en GitHub",
 	},
 	outline: { level: [2, 3], label: "En esta página" },
