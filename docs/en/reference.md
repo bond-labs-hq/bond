@@ -13,7 +13,7 @@ you see? Open an [issue on GitHub](https://github.com/jmanuelcorral/bond/issues)
 | `bond setup` | Once per machine: Herdr, model endpoints, agents; applies models, integrations, skills and instructions ([below](#bond-setup)) |
 | `bond init` | Once per repo: agents, default agent and tools; generates each agent's config ([below](#per-repo-configuration-bond-init-and-bond-sync)) |
 | `bond` | Without subcommand: opens `bond app` if `default_command = "app"` (default on fresh installs; stray unrecognized flags are rejected), or the workstation in Herdr if `"dev"` or `"tui"` ([below](#bond-app) and [workstation.md](workstation.md)) |
-| `bond app` | Verifies `bond-app` is on PATH, installs components in herdr-app, opens the window with the bond layout and runs the orchestrator in the foreground ([below](#bond-app)) |
+| `bond app` | Verifies `bond-orchestrator` is on PATH, opens Bond (the desktop app, with the bond layout) and runs the orchestrator in the foreground ([below](#bond-app)) |
 | `bond dev <dir>` | Opens the workstation in Herdr for the specified directory (or current directory if omitted) |
 | `bond team` | One agent per branch, each in its own worktree (in Herdr, 4 in your tab and the rest in new tabs, or whatever you choose); `status` (`--watch`: live table that closes on its own when no work is pending; grouped by state outside the hub and by vertical branch inside it, which is what makes a vertical readable; `bond team status <branch>` prints that row in full, untruncated, when the table runs out of width; the table is drawn with a Unicode box-drawing grid, and its state icons come from the style picked by `bond setup` (`[ui] icons`: `nerd`, `unicode` or `emoji`, or `BOND_ICONS`)), `prompt` (with `[decisions]` it records the request in a run; `--no-record` skips it), `collect` (stores the agent's last answer into the run: from its session file, or from the trimmed pane), `clean` (removing the last one also closes the table) ([workstation.md](workstation.md#bond-team)) |
 | `bond status` | Live agents in Herdr |
@@ -762,16 +762,15 @@ configs remain written and you can run `bond setup` again later.
 
 ## `bond app`
 
-`cli/app.mts`. Launches the bond environment with the Herdr desktop application:
+`cli/app.mts`. Launches the bond environment with Bond, the desktop application (`bond-app`),
+which already ships the `bond` layout, its mods and its themes:
 
-1. Checks whether the `bond-app` executable is available on `PATH`. If missing, explains how to
-   install it from the local package or clone, and exits with code 1.
-2. Runs `bond-app install` to sync bond's layout, mods, and themes into `herdr-app`. If this step
-   fails, propagates its exit code.
-3. Runs `bond-app open` to launch the `herdr-app` window (if not already running) and switch to the
+1. Checks whether the orchestrator (`bond-orchestrator`) is on `PATH`. If missing, explains how to
+   install it (`npx -y @bond-labs-hq/bond-orchestrator@latest setup`) and exits with code 1.
+2. Runs `bond-orchestrator open` to launch the Bond window (if not already running) with the
    `bond` layout. If this step fails, propagates its exit code.
-4. Starts `bond-app start` in the foreground (attached to stdout/stderr).
-5. Handles stop signals (SIGINT / Ctrl+C, SIGTERM) to terminate cleanly and exit with code 0.
+3. Starts `bond-orchestrator start` in the foreground (attached to stdout/stderr).
+4. Handles stop signals (SIGINT / Ctrl+C, SIGTERM) to terminate cleanly and exit with code 0.
 
 When `~/.bond/config.toml` defines `default_command = "app"` (the default for fresh installs), running
 `bond` without arguments is equivalent to invoking `bond app`. If stray global flags or options

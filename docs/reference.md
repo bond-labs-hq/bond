@@ -13,7 +13,7 @@ a consultar cosas concretas. ¿Echas algo en falta o algo no cuadra con lo que v
 | `bond setup` | Una vez por máquina: Herdr, endpoints de modelos, agentes; aplica modelos, integraciones, skills e instrucciones ([abajo](#bond-setup)) |
 | `bond init` | Una vez por repo: agentes, agente por defecto y herramientas; genera la config de cada agente ([abajo](#configuración-por-repo-bond-init-y-bond-sync)) |
 | `bond` | Sin subcomando: abre `bond app` si `default_command = "app"` (por defecto en instalaciones nuevas; flags sueltos no reconocidos se rechazan), o el puesto de trabajo en Herdr si es `"dev"` o `"tui"` ([abajo](#bond-app) y [puesto.md](puesto.md)) |
-| `bond app` | Comprueba `bond-app` en PATH, instala componentes en herdr-app, abre la ventana con el layout bond y arranca el orquestador en primer plano ([abajo](#bond-app)) |
+| `bond app` | Comprueba `bond-orchestrator` en PATH, abre Bond (la app de escritorio, con el layout bond) y arranca el orquestador en primer plano ([abajo](#bond-app)) |
 | `bond dev <dir>` | Abre el puesto de trabajo en Herdr para el directorio indicado (o el actual si no se pasa) |
 | `bond team` | Un agente por rama, cada uno en su worktree (en Herdr, 4 en tu pestaña y el resto en pestañas nuevas, o lo que elijas); `status` (`--watch`: tabla en vivo que se cierra sola sin trabajo pendiente; fuera del hub se agrupa por estado y en el hub por rama vertical, que es lo que la deja ver entera; `bond team status <rama>` saca esa fila entera, sin truncar, cuando la tabla no da ancho; la tabla lleva rejilla de trazos Unicode y sus iconos de estado salen del estilo elegido en `bond setup` (`[ui] icons`: `nerd`, `unicode` o `emoji`, o `BOND_ICONS`); en un hub, todos los repos de la sesión en un único panel `tabla · <hub>`), `prompt` (con `[decisions]` guarda el encargo en un run; `--no-record` para no guardarlo), `collect` (guarda en el run la última respuesta del agente: de su sesión, o del panel recortado), `clean` (al quitar el último, cierra también la tabla). En un hub, una rama vertical: un agente por repo de la sesión, `--repos`/`--repo` ([puesto.md](puesto.md#bond-team)) |
 | `bond status` | Agentes vivos en Herdr |
@@ -771,18 +771,17 @@ configs quedan escritos y se puede repetir `bond setup` más tarde.
 
 ## `bond app`
 
-`cli/app.mts`. Lanza el entorno de bond con la aplicación de escritorio Herdr:
+`cli/app.mts`. Lanza el entorno de bond con Bond, la aplicación de escritorio (`bond-app`), que
+ya trae el layout `bond`, sus mods y sus temas:
 
-1. Comprueba si el binario ejecutable `bond-app` está disponible en el `PATH`. Si no lo está,
-   explica cómo instalarlo con su instalador (`npx -y @jmanuelcorral/bond-app@latest setup`) y
-   sale con código 1. bond no incluye bond-app: es un paquete aparte, que su instalador pone al
-   día junto con bond.
-2. Ejecuta `bond-app install` para sincronizar el layout, mods y temas específicos de bond en
-   `herdr-app`. Si este paso falla, propaga el código de salida.
-3. Ejecuta `bond-app open` para levantar la ventana de `herdr-app` (si no estuviera en marcha)
-   y cambiar de forma atómica al layout `bond`. Si este paso falla, propaga el código de salida.
-4. Arranca `bond-app start` en primer plano (conectado a la salida estándar / terminal).
-5. Captura las señales de parada (SIGINT / Ctrl+C, SIGTERM) para detener el proceso limpiamente
+1. Comprueba si el orquestador (`bond-orchestrator`) está en el `PATH`. Si no lo está, explica
+   cómo instalarlo con su instalador (`npx -y @bond-labs-hq/bond-orchestrator@latest setup`) y
+   sale con código 1. bond no incluye el orquestador: es un paquete aparte, que su instalador
+   pone al día junto con bond y Bond.
+2. Ejecuta `bond-orchestrator open` para levantar la ventana de Bond (si no estuviera en marcha)
+   con el layout `bond`. Si este paso falla, propaga el código de salida.
+3. Arranca `bond-orchestrator start` en primer plano (conectado a la salida estándar / terminal).
+4. Captura las señales de parada (SIGINT / Ctrl+C, SIGTERM) para detener el proceso limpiamente
    y salir con código 0.
 
 Cuando en `~/.bond/config.toml` se establece `default_command = "app"` (el valor por defecto para

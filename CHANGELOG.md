@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin publicar
+
+- `bond app` usa el orquestador como `bond-orchestrator` (paquete npm `@bond-labs-hq/bond-orchestrator`) y abre Bond, la app de escritorio que ya trae el layout `bond`, sus mods y temas: deja de ejecutar el paso de instalación de layout y mods, y la opción `--token-file` desaparece. `--home` es la carpeta de Bond (`~/.config/bond-app`).
+
 ## 1.17.1
 
 - `loop-lead`: bond-app ya no limita el push dentro del run (quitó su hook `pre-push`). La skill ya no lo da por hecho: los límites (nunca a una rama principal, nunca forzado, nunca borrar ramas remotas) los mantiene gru.

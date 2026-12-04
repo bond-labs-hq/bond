@@ -185,26 +185,25 @@ Configura bond en esta máquina (una vez; se puede repetir para cambiar algo):
 	"wizard.herdr_install_first": "Instala Herdr y vuelve a lanzar bond setup",
 	"wizard.agent_install_first": "Instala un agente y vuelve a lanzar bond setup",
 	"wizard.default_command_question": "¿Qué debe hacer bond al arrancar sin subcomando?",
-	"wizard.default_command_app": "Modo app: abrir bond-app (orquestador y herdr-app)",
+	"wizard.default_command_app": "Modo app: abrir Bond y el orquestador (bond-orchestrator)",
 	"wizard.default_command_tui": "Modo tui: abrir el puesto de trabajo en terminal",
-	"wizard.default_command_app_hint": "orquestador en primer plano con herdr-app",
+	"wizard.default_command_app_hint": "orquestador en primer plano con la app Bond",
 	"wizard.default_command_tui_hint": "terminal y paneles en Herdr",
 	"wizard.default_command_state": "Comportamiento por defecto: {cmd}",
 	"app.help": `Uso: bond app [opciones]
 
-Arranca bond-app: instala layout y mods en herdr-app, abre herdr-app con el layout bond y ejecuta el orquestador en primer plano.
+Abre Bond (la app de escritorio, con el layout bond) y ejecuta el orquestador (bond-orchestrator) en primer plano.
 
 Opciones:
   --port <puerto>      Puerto del orquestador (por defecto: 3000)
   --host <host>        Host del orquestador (por defecto: 127.0.0.1)
-  --data-dir <ruta>    Directorio de datos de bond-app (por defecto: ~/.bond-app)
-  --home <ruta>        Directorio de configuración de herdr-app
-  --token-file <ruta>  Ruta al fichero de token
+  --data-dir <ruta>    Directorio de datos del orquestador (por defecto: ~/.bond-app)
+  --home <ruta>        Directorio de configuración de Bond (por defecto: ~/.config/bond-app)
   -h, --help           Muestra esta ayuda`,
-	"app.missing": "bond-app no está instalado o no está en el PATH.\n  Instálalo con su instalador: npx -y @jmanuelcorral/bond-app@latest setup",
+	"app.missing": "bond-orchestrator no está instalado o no está en el PATH.\n  Instálalo con su instalador: npx -y @bond-labs-hq/bond-orchestrator@latest setup",
 	"app.option_needs_value": "La opción {option} requiere un valor.",
 	"app.unknown_option": "Opción desconocida para bond app: {option}",
-	"app.spawn_error": "Error al ejecutar bond-app: {error}",
+	"app.spawn_error": "Error al ejecutar bond-orchestrator: {error}",
 
 	// ---- áreas (P2/P3): lo que aportan los ficheros de cli/messages/ ----
 	...repoEs,
@@ -381,26 +380,25 @@ Sets bond up on this machine (once; rerun it to change anything):
 	"wizard.herdr_install_first": "Install Herdr and run bond setup again",
 	"wizard.agent_install_first": "Install an agent and run bond setup again",
 	"wizard.default_command_question": "What should bond do when started without a subcommand?",
-	"wizard.default_command_app": "App mode: open bond-app (orchestrator and herdr-app)",
+	"wizard.default_command_app": "App mode: open Bond and the orchestrator (bond-orchestrator)",
 	"wizard.default_command_tui": "TUI mode: open terminal workstation",
-	"wizard.default_command_app_hint": "foreground orchestrator with herdr-app",
+	"wizard.default_command_app_hint": "foreground orchestrator with the Bond app",
 	"wizard.default_command_tui_hint": "terminal and panes in Herdr",
 	"wizard.default_command_state": "Default command: {cmd}",
 	"app.help": `Usage: bond app [options]
 
-Starts bond-app: installs layout and mods into herdr-app, opens herdr-app with the bond layout and runs the orchestrator in the foreground.
+Opens Bond (the desktop app, with the bond layout) and runs the orchestrator (bond-orchestrator) in the foreground.
 
 Options:
   --port <port>        Orchestrator port (default: 3000)
   --host <host>        Orchestrator host (default: 127.0.0.1)
-  --data-dir <path>    bond-app data directory (default: ~/.bond-app)
-  --home <path>        herdr-app config directory
-  --token-file <path>  Path to token file
+  --data-dir <path>    orchestrator data directory (default: ~/.bond-app)
+  --home <path>        Bond config directory (default: ~/.config/bond-app)
   -h, --help           Show this help`,
-	"app.missing": "bond-app is not installed or not in PATH.\n  Install it with its installer: npx -y @jmanuelcorral/bond-app@latest setup",
+	"app.missing": "bond-orchestrator is not installed or not in PATH.\n  Install it with its installer: npx -y @bond-labs-hq/bond-orchestrator@latest setup",
 	"app.option_needs_value": "Option {option} requires a value.",
 	"app.unknown_option": "Unknown option for bond app: {option}",
-	"app.spawn_error": "Failed to execute bond-app: {error}",
+	"app.spawn_error": "Failed to execute bond-orchestrator: {error}",
 
 	// ---- areas (P2/P3): contributed by the cli/messages/ files ----
 	...repoEn,
