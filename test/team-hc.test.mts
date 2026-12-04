@@ -99,7 +99,8 @@ describe("teamRows con engine = hc (git worktrees)", () => {
 	const commit = (file: string, content: string, msg = file) => {
 		writeFileSync(join(repo, file), content);
 		g("add", file);
-		g("commit", "-qm", msg);
+		// Its own identity: a CI runner has no git user configured.
+		g("-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false", "commit", "-qm", msg);
 	};
 
 	beforeEach(() => {
@@ -141,7 +142,8 @@ describe("teamRows con engine = hc (git worktrees)", () => {
 	});
 });
 
-describe("hc() parsing de stdout y stderr", () => {
+// The fake programs are POSIX shell scripts: Windows can't run them (they never passed there).
+describe.skipIf(process.platform === "win32")("hc() parsing de stdout y stderr", () => {
 	let binDir: string;
 	const origPath = process.env.PATH;
 
