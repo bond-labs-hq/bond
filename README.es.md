@@ -13,9 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/bond-labs-hq/bond/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/bond-labs-hq/bond/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/bond-labs-hq/bond/releases/latest"><img alt="Última release" src="https://img.shields.io/github/v/release/bond-labs-hq/bond?label=release&color=0ea5e9"></a>
-  <a href="https://github.com/bond-labs-hq/bond/releases"><img alt="Descargas" src="https://img.shields.io/github/downloads/bond-labs-hq/bond/total?color=6366f1"></a>
-  <a href="https://github.com/jmanuelcorral/homebrew-tap"><img alt="Homebrew" src="https://img.shields.io/badge/brew-jmanuelcorral%2Ftap%2Fbond-fbb040?logo=homebrew&logoColor=white"></a>
+  <a href="https://www.npmjs.com/package/@bond-labs-hq/bond"><img alt="npm" src="https://img.shields.io/npm/v/@bond-labs-hq/bond?label=npm&color=0ea5e9"></a>
   <img alt="Linux, macOS y Windows" src="https://img.shields.io/badge/Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-555?logo=linux&logoColor=white">
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/github/license/bond-labs-hq/bond?color=22c55e"></a>
   <a href="https://josecorral.dev/bond/"><img alt="Documentación" src="https://img.shields.io/badge/docs-josecorral.dev%2Fbond-2dd4bf"></a>
@@ -69,21 +67,20 @@ buscador). En el repo:
 
 ## Instalación
 
+Todo se instala con npm (Node 22.15 o más), en Linux, macOS y Windows. Lo habitual es el setup
+del orquestador, que instala bond, hc y Bond (la app de escritorio):
+
 ```sh
-# Linux y macOS
-curl -fsSL https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.sh | sh
-
-# Homebrew (macOS y Linux)
-brew install jmanuelcorral/tap/bond
+npx -y @bond-labs-hq/bond-orchestrator@latest setup
 ```
 
-```powershell
-# Windows
-powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.ps1 | iex"
+Solo bond:
+
+```sh
+npm i -g @bond-labs-hq/bond      # o sin instalar: npx -y @bond-labs-hq/bond <comando>
 ```
 
-Los instaladores descargan el binario de la [última release](https://github.com/bond-labs-hq/bond/releases/latest)
-y comprueban su SHA-256. Después: `bond setup`. Para actualizar: `bond update`.
+Después: `bond setup`. Para actualizar: `bond update` (corre `npm i -g @bond-labs-hq/bond@<versión>`).
 
 Desde el código (Node 22.18 o más): `git clone https://github.com/bond-labs-hq/bond && cd bond && npm ci --ignore-scripts && bin/bond setup`.
 
@@ -174,12 +171,12 @@ pi mcp list            # comprobar los servidores MCP
 npm ci --ignore-scripts          # dependencias (y TypeScript para comprobar tipos)
 bin/bond <comando>               # bond desde el código fuente (Node >= 22.18)
 npm run typecheck && bun test    # tipos y pruebas (test/)
-bun scripts/build.mts            # dist/: binarios de Linux, macOS y Windows + paquete de npm
+bun scripts/build.mts            # dist/npm/: el paquete de npm (@bond-labs-hq/bond)
 ```
 
-El binario lleva dentro el catálogo, los skills globales y las Bond Extensions, y los extrae
-la primera vez en `~/.bond/runtime/<versión>/`. CI (`.github/workflows/ci.yml`) comprueba tipos,
-pasa las pruebas, lo compila y prueba el binario en Linux, macOS y Windows. Hoja de ruta: [docs/plan-v1.md](docs/plan-v1.md).
+El paquete de npm lleva dentro el catálogo, los skills globales y las Bond Extensions, y los
+extrae la primera vez en `~/.bond/runtime/<versión>/`. CI (`.github/workflows/ci.yml`) comprueba
+tipos, pasa las pruebas, construye el paquete y lo prueba con Node en Linux, macOS y Windows. Hoja de ruta: [docs/plan-v1.md](docs/plan-v1.md).
 
 ## Estructura
 
@@ -214,7 +211,7 @@ bond/
 ├── global/skills/                # bond-delegate, bond-team (globales, para cualquier agente)
 ├── assets/                       # la vista previa animada del README
 ├── extensions/, prompts/, lib/   # Bond Extensions de pi (paquete: package.json → "pi")
-├── scripts/build.mts             # binarios y paquete de npm
+├── scripts/build.mts             # el paquete de npm
 ├── docs/                         # la documentación (también en GitHub Pages)
 ├── site/                         # el site de docs/ con VitePress (.github/workflows/pages.yml)
 └── .github/workflows/ci.yml      # compila y prueba en Linux, macOS y Windows

@@ -25,7 +25,7 @@ const es: DefaultTheme.Config = {
 			text: "GitHub",
 			items: [
 				{ text: "Código", link: REPO },
-				{ text: "Descargar la última versión", link: `${REPO}/releases/latest` },
+				{ text: "Paquete de npm", link: "https://www.npmjs.com/package/@bond-labs-hq/bond" },
 				{ text: "Cambios", link: `${REPO}/blob/main/CHANGELOG.md` },
 				{ text: "Abrir un issue", link: `${REPO}/issues` },
 			],
@@ -84,7 +84,7 @@ const en: DefaultTheme.Config = {
 			text: "GitHub",
 			items: [
 				{ text: "Source code", link: REPO },
-				{ text: "Download the latest release", link: `${REPO}/releases/latest` },
+				{ text: "npm package", link: "https://www.npmjs.com/package/@bond-labs-hq/bond" },
 				{ text: "Changelog", link: `${REPO}/blob/main/CHANGELOG.md` },
 				{ text: "Open an issue", link: `${REPO}/issues` },
 			],

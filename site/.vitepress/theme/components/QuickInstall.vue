@@ -3,7 +3,7 @@ import { ref, onBeforeUnmount } from 'vue'
 import { useData } from 'vitepress'
 
 const { lang } = useData()
-const command = 'brew install jmanuelcorral/tap/bond'
+const command = 'npx -y @bond-labs-hq/bond-orchestrator@latest setup'
 const copied = ref(false)
 let timer: ReturnType<typeof setTimeout> | null = null
 

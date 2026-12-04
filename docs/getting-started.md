@@ -27,6 +27,7 @@ Necesitas poca cosa. Esta tabla te sirve para comprobar que lo tienes todo:
 
 | Herramienta | Para qué | Comprobar |
 |---|---|---|
+| Node 22.15 o más (con npm) | instalar bond con npm o npx | `node --version` |
 | Al menos un agente | pi, Claude Code, Codex, Copilot CLI, opencode, Crush o Antigravity | `bond setup` te dice cómo instalar cada uno |
 | `herdr` | abrir el puesto de trabajo | `herdr --version` |
 
@@ -36,16 +37,20 @@ instalación están aquí: https://herdr.dev/docs/install/
 
 ## 2. Instalar
 
-En Linux y macOS, lo más rápido es el script de instalación. Si prefieres Homebrew, también
-vale:
+Todo se instala con npm, igual en Linux, macOS y Windows. Lo más cómodo es el setup del
+orquestador, que te deja bond, hc y Bond (la app de escritorio) de una vez:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.sh | sh   # Linux, macOS
-brew install jmanuelcorral/tap/bond                                                    # o Homebrew
+npx -y @bond-labs-hq/bond-orchestrator@latest setup
 ```
 
-Si estás en Windows, abre una terminal y ejecuta esto:
-`powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/bond-labs-hq/bond/main/install.ps1 | iex"`.
+Si solo quieres bond:
+
+```sh
+npm i -g @bond-labs-hq/bond
+```
+
+También puedes usarlo sin instalarlo, con `npx -y @bond-labs-hq/bond <comando>`.
 
 Con bond ya instalado, el siguiente paso es configurar la máquina:
 

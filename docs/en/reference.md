@@ -42,7 +42,7 @@ you see? Open an [issue on GitHub](https://github.com/bond-labs-hq/bond/issues).
 | `AGENTS.md` | Your instructions for all agents |
 | `state.json` | What the probe detected, what bond manages in each agent and the last version check |
 | `hubs.toml` | Global registry of hubs: the repos associated with each one, so the hub is found from a linked repo (`bond hub sync` keeps it up to date) |
-| `runtime/<versión>/` | Files bundled inside the binary, extracted; only the version in use is kept |
+| `runtime/<versión>/` | Files bundled inside the npm package, extracted; only the version in use is kept |
 | `catalogs/<host>/<repo>/<commit>/` | Team catalogs via git, one per commit; `bond catalog clean` prunes them |
 | `pi` | Link to the Bond Extensions of the installed version |
 
@@ -685,7 +685,7 @@ is limited by the gateway; with cloud providers, by the quota.
 | `keys/<endpoint>` | One key per file, permissions 600 (folder 700) |
 | `AGENTS.md` | Your instructions for all agents |
 | `state.json` | What the probe detected and what bond manages in each agent |
-| `runtime/<versión>/` | The files bundled inside the binary, extracted |
+| `runtime/<versión>/` | The files bundled inside the npm package, extracted |
 
 Keys are never copied into the agents' configuration: pi reads them with
 `!bond key <endpoint>`, opencode with `{file:~/.bond/keys/<endpoint>}`, Crush with
@@ -1377,29 +1377,26 @@ bun add -g @earendil-works/pi-coding-agent@latest   # pi (if installed with bun)
 bond setup && bond doctor                       # revalidates everything after updating
 ```
 
-`bond update` replaces the binary if you installed it with `install.sh` or `install.ps1`: it downloads
-the release's binary, checks its SHA-256 against `SHA256SUMS` and tests that it starts before
-swapping it. With Homebrew it tells you the command (`brew update && brew upgrade
-jmanuelcorral/tap/bond`), and with npm too (`npm i -g @bond-labs-hq/bond@X.Y.Z`, published
-since 1.13.0).
-`--version vX.Y.Z` installs a specific one, including an older one. Wherever it comes from, the new
-version moves `~/.bond/pi` and the global skills that pointed to another version's files over to its own, and
-deletes old versions from `~/.bond/runtime/`.
+`bond update` looks up the latest version published on npm (the `latest` tag of
+`@bond-labs-hq/bond`). If you installed it with npm (`npm i -g`), it runs
+`npm i -g @bond-labs-hq/bond@X.Y.Z` with npm's output visible and then checks that this bond
+reports the new version (if npm installs into another global prefix, it says so instead of
+assuming it worked). With npx it tells you the command (`npx -y @bond-labs-hq/bond@X.Y.Z`) and
+from source, the `git pull`. `--version vX.Y.Z` installs a specific one, including an older one;
+`--dry-run` says what it would run. The new version moves `~/.bond/pi` and the global skills
+that pointed to another version's files over to its own, and deletes old versions from
+`~/.bond/runtime/`.
 
 When opening the workstation (`bond dev`, `bond team`, or `bond` when opening the workstation;
-not their subcommands or the help), bond checks for a new release once every 24 h (the timestamp goes in `~/.bond/state.json`).
+not their subcommands or the help), bond checks npm for a new version once every 24 h (the timestamp goes in `~/.bond/state.json`).
 The query has a cap of ~2 s: with no network or no response, startup continues silently.
 If there is a new version, it asks:
 
-1. **Update now**: with the `install.sh`/`install.ps1` binary it does the same as
-   `bond update` and continues with the new version; if the downloaded binary doesn't start, the
-   current one stays and it warns. With Homebrew it warns that `brew update` refreshes the index of all
-   taps on the machine (bond can't undo it), runs `brew update && brew upgrade
-   jmanuelcorral/tap/bond` with brew's output visible and continues with
-   `$(brew --prefix bond)/bin/bond`. If brew fails (lock, no network, tap down) or doesn't yet have that
-   version, you see the error, nothing changes and startup continues with the version you had. With
-   npm or from source it tells you the command.
-2. **Skip that version**: it won't mention it again; the next release is offered. The same
+1. **Update now**: with npm it does the same as `bond update` and continues with the new
+   version. If npm fails (permissions on the global prefix, no network), you see the error,
+   nothing changes and startup continues with the version you had. With npx or from source it
+   tells you the command.
+2. **Skip that version**: it won't mention it again; the next version is offered. The same
    by hand: `bond update --skip vX.Y.Z` (without touching the network); `bond update --skip-reset` removes the
    skip and the version is offered again.
 3. **Don't ask again**: writes `[update] auto = false` in `~/.bond/config.toml` (without
@@ -1407,7 +1404,7 @@ If there is a new version, it asks:
 
 Enter, or any other answer, leaves the question for the next check. Without a terminal
 (input or output redirected) it doesn't ask: it only warns on stderr. `BOND_NO_UPDATE=1` disables
-the check entirely; `BOND_RELEASES_URL` changes where releases are read from.
+the check entirely; `BOND_REGISTRY_URL` changes the npm registry it reads from.
 
 `bond doctor` shows the status: installation method, last check, pending version,
 skipped version and whether it asks at startup.
