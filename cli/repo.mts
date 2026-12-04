@@ -26,7 +26,7 @@ import { bad, catchingDie, catchDie, caution, die, dim, isDryRun, log, ok, run, 
 import { hubSession, type HubSession } from "./hub.mts";
 
 export const SUPPORTED_AGENTS = ["pi", "claude", "copilot", "codex", "opencode", "crush", "agy"];
-/** Catálogo: carpeta del repo o extraída del binario. */
+/** Catálogo: carpeta del repo o extraída del paquete de npm. */
 const catalogPath = (...p: string[]) => assetsPath("catalog", ...p);
 
 export const initHelp = (): string => t("repo.init_help", { agents: SUPPORTED_AGENTS.join(", ") });

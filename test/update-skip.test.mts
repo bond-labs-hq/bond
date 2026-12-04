@@ -1,24 +1,17 @@
 // bond update --skip / --skip-reset: lo que guardan en state.json y cómo lo respeta el aviso de
-// arranque (offerUpdate), contra un servidor de releases falso. Cada orden corre en su proceso
+// arranque (offerUpdate), contra un registro de npm falso. Cada orden corre en su proceso
 // con un BOND_HOME temporal (BOND_HOME se fija al cargar cli/runtime.mts).
 
 import { afterAll, afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fakeRegistry } from "./npm-fake.mts";
 
 let latest = "v9.1.0";
-let hits = 0;
-const server = Bun.serve({
-	port: 0,
-	fetch(req) {
-		if (new URL(req.url).pathname !== "/releases/latest") return new Response("not found", { status: 404 });
-		hits++;
-		return new Response(null, { status: 302, headers: { location: `https://example.com/o/r/releases/tag/${latest}` } });
-	},
-});
-const base = `http://localhost:${server.port}/releases`;
-afterAll(() => server.stop(true));
+const registry = fakeRegistry(() => latest.slice(1));
+const base = `http://localhost:${registry.server.port}`;
+afterAll(() => registry.server.stop(true));
 
 const MAIN = join(import.meta.dir, "..", "cli", "main.mts");
 const DRIVER = join(import.meta.dir, "offer-driver.mts");
@@ -29,11 +22,11 @@ let home: string;
 beforeEach(() => {
 	home = mkdtempSync(join(tmpdir(), "bond-skip-"));
 	latest = "v9.1.0";
-	hits = 0;
+	registry.hits = 0;
 });
 afterEach(() => rmSync(home, { recursive: true, force: true }));
 
-const env = () => ({ ...process.env, BOND_HOME: home, XDG_CONFIG_HOME: join(home, "xdg"), BOND_RELEASES_URL: base, BOND_NO_UPDATE: "", NO_COLOR: "1" });
+const env = () => ({ ...process.env, BOND_HOME: home, XDG_CONFIG_HOME: join(home, "xdg"), BOND_REGISTRY_URL: base, BOND_NO_UPDATE: "", NO_COLOR: "1" });
 
 async function bond(...args: string[]) {
 	const p = Bun.spawn([process.execPath, MAIN, ...args], { env: env(), stdout: "pipe", stderr: "pipe" });
@@ -42,7 +35,7 @@ async function bond(...args: string[]) {
 }
 
 async function offer(now: number) {
-	const p = Bun.spawn([process.execPath, DRIVER, JSON.stringify({ base, now, interactive: true, method: "binary" })], { env: env(), stdout: "pipe", stderr: "pipe" });
+	const p = Bun.spawn([process.execPath, DRIVER, JSON.stringify({ base, now, interactive: true, method: "npm" })], { env: env(), stdout: "pipe", stderr: "pipe" });
 	const out = await new Response(p.stdout).text();
 	await p.exited;
 	return /RESULT=(\w+)/.exec(out)?.[1];
@@ -58,7 +51,7 @@ describe("bond update --skip", () => {
 		expect(r.out).toContain("no avisaré de la 9.1.0");
 		expect(state().update).toEqual({ checkedAt: "2026-10-21T08:00:00.000Z", skipped: "v9.1.0" });
 		expect(state().probes.gw.apis).toEqual(["chat"]);
-		expect(hits).toBe(0);
+		expect(registry.hits).toBe(0);
 	});
 
 	test("el aviso deja de nombrar esa versión y vuelve con la siguiente", async () => {
@@ -99,7 +92,7 @@ describe("bond update --skip", () => {
 			expect(r.err).toContain("error");
 		}
 		expect(existsSync(join(home, "state.json"))).toBe(false);
-		expect(hits).toBe(0);
+		expect(registry.hits).toBe(0);
 	});
 
 	test("la ayuda enumera --skip y --skip-reset", async () => {

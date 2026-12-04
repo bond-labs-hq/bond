@@ -1,4 +1,4 @@
-# Backups que crea install.sh al enlazar
+# Backups que se crean al enlazar
 *.bak.*
 
 # Estado local de otros agentes usados sobre este repo

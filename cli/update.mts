@@ -1,19 +1,19 @@
-// `bond update`: pone bond al día. Con el binario de los instaladores (install.sh, install.ps1)
-// descarga el de la release, comprueba su SHA-256, prueba que arranca y sustituye el actual;
-// con Homebrew, npm o desde el código, dice el comando de cada uno.
+// `bond update`: pone bond al día con npm, la única forma en que se distribuye. La última versión
+// es la etiqueta latest de @bond-labs-hq/bond en el registro de npm; con la instalación global de
+// npm corre `npm i -g @bond-labs-hq/bond@X.Y.Z` a la vista; con npx o desde el código dice el
+// comando.
 //
 // offerUpdate(): al abrir el puesto de trabajo (bond, bond dev, bond team), mira una vez al día
-// si hay release nueva y pregunta: actualizar ahora, omitir esa versión o no volver a preguntar.
-// Con «1» instala el binario o corre brew; sin respuesta no toca nada; sin terminal solo avisa.
+// si hay versión nueva y pregunta: actualizar ahora, omitir esa versión o no volver a preguntar.
+// Con «1» corre npm; sin respuesta no toca nada; sin terminal solo avisa.
 //
-// refreshRuntime(): en cada arranque desde el binario, reenlaza lo que apunta a los ficheros de
+// refreshRuntime(): en cada arranque desde el paquete, reenlaza lo que apunta a los ficheros de
 // otra versión (~/.bond/pi, skills globales) y borra los de las versiones viejas en
-// ~/.bond/runtime. Así sirve venga la versión de bond update, de brew o de npm.
+// ~/.bond/runtime.
 
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { accessSync, chmodSync, constants, existsSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { existsSync, readdirSync, rmSync, statSync, symlinkSync } from "node:fs";
+import { join } from "node:path";
 import { t } from "./messages.mts";
 import { BOND_HOME, ensureBondLink, FROM_SOURCE, VERSION } from "./runtime.mts";
 import { caution, COPY_MARK, copyPath, die, dim, isCopyOf, isDryRun, linkTarget, log, ok, REPO_DIR, run, samePath, warn } from "./util.mts";
@@ -21,8 +21,11 @@ import { caution, COPY_MARK, copyPath, die, dim, isCopyOf, isDryRun, linkTarget,
 export const updateHelp = (): string => t("update.help");
 export const UPDATE_HELP = updateHelp();
 
-/** Releases de bond; BOND_RELEASES_URL las cambia (pruebas, espejos). */
-const releases = () => (process.env.BOND_RELEASES_URL || "https://github.com/bond-labs-hq/bond/releases").replace(/\/+$/, "");
+/** El paquete de npm de bond. */
+export const PACKAGE = "@bond-labs-hq/bond";
+
+/** Registro de npm; BOND_REGISTRY_URL lo cambia (pruebas, espejos). */
+const registry = () => (process.env.BOND_REGISTRY_URL || "https://registry.npmjs.org").replace(/\/+$/, "");
 
 /** Compara dos versiones X.Y.Z (con o sin "v"): <0, 0 o >0. */
 export function compareVersions(a: string, b: string): number {
@@ -32,89 +35,28 @@ export function compareVersions(a: string, b: string): number {
 	return 0;
 }
 
-/** Tag de la última release, por la redirección de /releases/latest (sin la API ni su límite). */
-export async function latestTag(base = releases(), signal?: AbortSignal): Promise<string> {
-	const r = await fetch(`${base}/latest`, { redirect: "manual", signal });
-	const tag = /\/tag\/(v[^/?#]+)/.exec(r.headers.get("location") ?? "")?.[1];
-	if (!tag) throw new Error(t("update.err_not_found", { base, status: r.status }));
-	return tag;
-}
-
-/** Nombre del binario de la release para esta plataforma. */
-export function assetName(platform: NodeJS.Platform = process.platform, arch: string = process.arch): string {
-	// Windows en ARM ejecuta el de x64 emulado: es el único que se publica.
-	if (platform === "win32" && (arch === "x64" || arch === "arm64")) return "bond-windows-x64.exe";
-	const os = ({ linux: "linux", darwin: "darwin" } as Record<string, string>)[platform];
-	if (!os || !["x64", "arm64"].includes(arch)) throw new Error(t("update.err_no_binary", { platform, arch }));
-	return `bond-${os}-${arch}`;
-}
-
-async function download(url: string): Promise<Buffer> {
-	const r = await fetch(url);
-	if (!r.ok) throw new Error(t("update.err_download_failed", { url, status: r.status }));
-	return Buffer.from(await r.arrayBuffer());
-}
-
-/** Binario de una release, comprobado contra su SHA256SUMS. */
-export async function downloadVerified(tag: string, asset: string, base = releases()): Promise<Buffer> {
-	const sums = (await download(`${base}/download/${tag}/SHA256SUMS`)).toString("utf8");
-	const expected = sums
-		.split("\n")
-		.map((l) => l.trim().split(/\s+/))
-		.find(([, name]) => name?.replace(/^\*/, "") === asset)?.[0];
-	if (!expected) throw new Error(t("update.err_missing_sha", { asset, tag }));
-	const bin = await download(`${base}/download/${tag}/${asset}`);
-	if (createHash("sha256").update(bin).digest("hex") !== expected.toLowerCase()) {
-		throw new Error(t("update.err_sha_mismatch"));
+/**
+ * Última versión publicada en npm (etiqueta latest), como tag vX.Y.Z. Se mira en npm y no en las
+ * releases de GitHub: la release sale antes de que se apruebe el paquete en el staging de npm.
+ */
+export async function latestTag(base = registry(), signal?: AbortSignal): Promise<string> {
+	const r = await fetch(`${base}/-/package/${PACKAGE}/dist-tags`, { signal });
+	let latest: unknown;
+	try {
+		latest = r.ok ? ((await r.json()) as { latest?: unknown }).latest : undefined;
+	} catch {
+		// No es JSON: como si no estuviera.
 	}
-	return bin;
+	if (typeof latest !== "string" || !/^\d+\.\d+\.\d+/.test(latest)) throw new Error(t("update.err_not_found", { pkg: PACKAGE, base, status: r.status }));
+	return `v${latest}`;
 }
 
-export type Method = "binary" | "brew" | "npm" | "source";
+export type Method = "npm" | "npx" | "source";
 
-/** Cómo se instaló este bond. */
-export function installMethod(execPath = process.execPath, fromSource = FROM_SOURCE): Method {
+/** Cómo se ejecuta este bond: desde el código, con npx (su caché, _npx) o instalado con npm. */
+export function installMethod(script = process.argv[1] ?? "", fromSource = FROM_SOURCE): Method {
 	if (fromSource) return "source";
-	// El paquete de npm es JavaScript: lo ejecuta node (o bun), no un binario propio.
-	if (/^(node|bun)(\.exe)?$/i.test(basename(execPath))) return "npm";
-	let real = execPath;
-	try {
-		real = realpathSync(execPath);
-	} catch {
-		// Se queda la ruta tal cual.
-	}
-	return /[\\/]Cellar[\\/]/.test(real) ? "brew" : "binary";
-}
-
-/** Sustituye el ejecutable `exe` por `fresh` (en la misma carpeta, para que el cambio sea atómico). */
-export function replaceBinary(fresh: string, exe: string, platform: NodeJS.Platform = process.platform): void {
-	if (platform !== "win32") {
-		chmodSync(fresh, 0o755);
-		renameSync(fresh, exe);
-		return;
-	}
-	// Windows no deja sobrescribir un ejecutable en marcha, pero sí renombrarlo: el .old lo
-	// borra el siguiente bond (cleanupOld).
-	const old = `${exe}.old`;
-	try {
-		rmSync(old, { force: true });
-	} catch {
-		// Otro bond antiguo sigue en marcha: se queda para la próxima vez.
-	}
-	renameSync(exe, existsSync(old) ? `${old}-${process.pid}` : old);
-	renameSync(fresh, exe);
-}
-
-/** Borra el bond.exe.old que deja una actualización en Windows. */
-export function cleanupOld(): void {
-	if (process.platform !== "win32" || FROM_SOURCE) return;
-	const dir = dirname(process.execPath);
-	const name = `${basename(process.execPath)}.old`;
-	try {
-		for (const f of readdirSync(dir)) if (f.startsWith(name)) rmSync(join(dir, f), { force: true });
-	} catch {
-		// Sigue en uso: la próxima vez.
-	}
+	return /[\\/]_npx[\\/]/.test(script) ? "npx" : "npm";
 }
 
 /**
@@ -155,73 +97,30 @@ export async function refreshRuntime(): Promise<void> {
 	}
 }
 
-const BREW_FORMULA = "jmanuelcorral/tap/bond";
-
-/** Comando para actualizar a mano con un método que bond no aplica solo. */
-function manualCommand(method: Exclude<Method, "binary">, version: string): string {
+/** Comando para actualizar a mano cuando bond no lo hace solo. */
+function manualCommand(method: Exclude<Method, "npm">, version: string): string {
 	if (method === "source") return t("update.manual_source", { dir: REPO_DIR });
-	if (method === "brew") return t("update.manual_brew", { formula: BREW_FORMULA });
-	// Publicado en npm desde la 1.13.0: se dice el comando de la versión concreta.
-	return t("update.manual_npm", { version });
-}
-
-function assertWritable(exe: string): void {
-	try {
-		accessSync(dirname(exe), constants.W_OK);
-	} catch {
-		throw new Error(t("update.err_not_writable", { dir: dirname(exe) }));
-	}
+	return t("update.manual_npx", { pkg: PACKAGE, version });
 }
 
 /**
- * Instala la release `want` en `exe`: descarga, SHA-256, prueba de arranque y sustitución atómica.
- * Si algo falla lanza el error y `exe` se queda como estaba.
+ * Instala `version` con npm (instalación global), con la salida de npm a la vista. Comprueba
+ * después que `script` (este bond) da esa versión: si npm instala en otro prefijo (otro Node,
+ * nvm), este bond seguiría siendo el viejo. Si algo falla, lanza el error.
  */
-export async function installBinary(want: string, exe = process.execPath, base = releases()): Promise<void> {
-	const version = want.slice(1);
-	assertWritable(exe);
-	const asset = assetName();
-	log(t("update.downloading", { asset, tag: want }));
-	const bin = await downloadVerified(want, asset, base);
-	const fresh = join(dirname(exe), `.bond-${version}-${process.pid}${process.platform === "win32" ? ".exe" : ""}`);
-	writeFileSync(fresh, bin, { mode: 0o755 });
-	// La versión nueva tiene que arrancar antes de sustituir la actual.
-	const v = run(fresh, ["--version"]);
-	if (v.status !== 0 || v.stdout.trim() !== version) {
-		rmSync(fresh, { force: true });
-		throw new Error(t("update.err_binary_start", { detail: (v.stderr || v.stdout).trim() || `status ${v.status}` }));
-	}
-	try {
-		replaceBinary(fresh, exe);
-	} catch (e) {
-		rmSync(fresh, { force: true });
-		throw new Error(t("update.err_replace", { exe, error: (e as Error).message }));
-	}
-	log(t("update.installed_binary", { version, exe }));
-	// La versión nueva extrae sus ficheros y limpia los de las anteriores (bond < 1.1 no sabe:
-	// lo hará la siguiente que sí).
-	if (run(exe, ["_runtime"]).status !== 0) warn(t("update.warn_no_cleanup", { version }));
+export function installNpm(version: string, script = process.argv[1] ?? ""): void {
+	const args = ["i", "-g", `${PACKAGE}@${version}`];
+	const cmd = `npm ${args.join(" ")}`;
+	console.log(dim(`  $ ${cmd}`));
+	const r = spawnSync("npm", args, { stdio: "inherit", shell: process.platform === "win32" });
+	if (r.status !== 0) throw new Error(t("update.err_npm_failed", { cmd, detail: r.error ? `: ${r.error.message}` : ` (status ${r.status ?? r.signal})` }));
+	const got = run(process.execPath, [script, "--version"]).stdout.trim();
+	if (got !== version) throw new Error(t("update.err_npm_stale", { version, script, got: got || t("update.nothing") }));
+	log(t("update.installed_npm", { version }));
 }
 
-/**
- * Actualiza con Homebrew a `version`, con la salida de brew a la vista. Si brew falla (lock, sin
- * red, tap caído) o no trae esa versión, lanza el error y bond sigue como estaba.
- */
-export function installBrew(version: string): void {
-	log(t("update.brew_note"));
-	for (const args of [["update"], ["upgrade", BREW_FORMULA]]) {
-		console.log(dim(`  $ brew ${args.join(" ")}`));
-		const r = spawnSync("brew", args, { stdio: "inherit" });
-		if (r.status !== 0) throw new Error(t("update.err_brew_failed", { cmd: `brew ${args.join(" ")}`, detail: r.error ? `: ${r.error.message}` : ` (status ${r.status ?? r.signal})` }));
-	}
-	const exe = join(run("brew", ["--prefix", "bond"]).stdout.trim(), "bin", "bond");
-	const v = run(exe, ["--version"]).stdout.trim();
-	if (v !== version) throw new Error(t("update.err_brew_stale", { version, exe, got: v || t("update.nothing") }));
-	log(t("update.installed_brew", { version, exe }));
-	if (run(exe, ["_runtime"]).status !== 0) warn(t("update.warn_no_cleanup", { version }));
-}
-
-export async function update(args: string[]): Promise<void> {
+/** `bond update`. `o` fija el método y el script (pruebas); por defecto, los de este bond. */
+export async function update(args: string[], o: { method?: Method; script?: string; base?: string } = {}): Promise<void> {
 	let check = false;
 	let force = false;
 	let asked: string | undefined;
@@ -244,7 +143,7 @@ export async function update(args: string[]): Promise<void> {
 
 	let want: string;
 	try {
-		want = asked ? `v${asked.replace(/^v/, "")}` : await latestTag();
+		want = asked ? `v${asked.replace(/^v/, "")}` : await latestTag(o.base);
 	} catch (e) {
 		die((e as Error).message);
 	}
@@ -254,14 +153,11 @@ export async function update(args: string[]): Promise<void> {
 	console.log(`bond ${VERSION} → ${want.slice(1)}`);
 	if (check) return;
 
-	const method = installMethod();
-	if (method !== "binary") return console.log(manualCommand(method, want.slice(1)));
-
-	const exe = process.execPath;
+	const method = o.method ?? installMethod();
+	if (method !== "npm") return console.log(manualCommand(method, want.slice(1)));
+	if (isDryRun()) return console.log(dim(t("update.dry_run_npm", { pkg: PACKAGE, version: want.slice(1) })));
 	try {
-		assertWritable(exe);
-		if (isDryRun()) return console.log(dim(t("update.dry_run_binary", { asset: assetName(), tag: want, exe })));
-		await installBinary(want, exe);
+		installNpm(want.slice(1), o.script);
 	} catch (e) {
 		die((e as Error).message);
 	}
@@ -298,14 +194,15 @@ const DAY_MS = 24 * 3_600_000;
 export interface OfferOptions {
 	base?: string;
 	now?: number;
-	/** Tope de la consulta a las releases (ms). */
+	/** Tope de la consulta al registro de npm (ms). */
 	timeoutMs?: number;
 	/** ¿Se puede preguntar? Por defecto, si la entrada y la salida son una terminal. */
 	interactive?: boolean;
 	/** Lee la respuesta (por defecto, una línea de la terminal). */
 	ask?: (question: string) => Promise<string>;
 	method?: Method;
-	exe?: string;
+	/** El script de este bond (por defecto, process.argv[1]): se comprueba tras instalar. */
+	script?: string;
 }
 
 /**
@@ -327,7 +224,7 @@ async function askLine(question: string): Promise<string> {
 }
 
 /**
- * Si hay release nueva, la ofrece. Como mucho una consulta cada 24 h (state.json) y de ~2 s: sin
+ * Si hay versión nueva en npm, la ofrece. Como mucho una consulta cada 24 h (state.json) y de ~2 s: sin
  * red o sin respuesta a tiempo, el arranque sigue igual. Nunca actualiza sin que se diga «1».
  */
 export async function offerUpdate(o: OfferOptions = {}): Promise<Offer> {
@@ -341,9 +238,9 @@ export async function offerUpdate(o: OfferOptions = {}): Promise<Offer> {
 
 	let latest: string | undefined;
 	try {
-		latest = await latestTag(o.base ?? releases(), AbortSignal.timeout(o.timeoutMs ?? 2000));
+		latest = await latestTag(o.base ?? registry(), AbortSignal.timeout(o.timeoutMs ?? 2000));
 	} catch {
-		// Sin red, sin respuesta a tiempo o sin release: se vuelve a mirar mañana.
+		// Sin red, sin respuesta a tiempo o sin versión publicada: se vuelve a mirar mañana.
 	}
 	const record = { ...state.update, checkedAt: new Date(now).toISOString(), ...(latest && { latest }) };
 	state.update = record;
@@ -381,13 +278,12 @@ export async function offerUpdate(o: OfferOptions = {}): Promise<Offer> {
 	if (answer !== "1") return "later";
 
 	const method = o.method ?? installMethod();
-	if (method !== "binary" && method !== "brew") {
+	if (method !== "npm") {
 		console.log(manualCommand(method, version));
 		return "manual";
 	}
 	try {
-		if (method === "brew") installBrew(version);
-		else await installBinary(latest, o.exe ?? process.execPath, o.base ?? releases());
+		installNpm(version, o.script);
 		return "updated";
 	} catch (e) {
 		warn(t("update.warn_not_updated", { error: (e as Error).message, version: VERSION }));

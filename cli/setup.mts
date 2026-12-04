@@ -206,7 +206,7 @@ function contextTools(): void {
 	for (const [cmd, why] of missing) warn(t("setup.context_tool_missing", { cmd, why: t(why) }));
 }
 
-/** Skills globales (bond-delegate, bond-team): del repo o extraídos del binario. Variante hc si BOND_APP=1. */
+/** Skills globales (bond-delegate, bond-team): del repo o extraídos del paquete de npm. Variante hc si BOND_APP=1. */
 export const globalSkillsDir = (env: Record<string, string | undefined> = process.env) =>
 	assetsPath("global", isBondApp(env) ? "skills-hc" : "skills");
 
