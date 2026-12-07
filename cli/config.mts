@@ -339,7 +339,7 @@ const HEADER = `# Configuración global de bond: los modelos a los que tienen ac
 #   bond models sync    # genera la configuración de modelos de cada agente
 #
 # Nunca pongas aquí una clave: api_key_env es el NOMBRE de la variable de entorno.
-# Referencia: docs/reference.md (sección "Modelos globales").
+# Referencia: https://bond-labs-hq.github.io/bond-docs/piezas.
 `;
 
 const EXAMPLE = `
