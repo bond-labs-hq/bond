@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://josecorral.dev/bond/">
+  <a href="https://bond-labs-hq.github.io/bond-docs/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-dark.png">
-      <img alt="bond" src="docs/public/logo-light.png" width="420">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+      <img alt="bond" src="assets/logo-light.png" width="420">
     </picture>
   </a>
 </p>
@@ -16,7 +16,7 @@
   <a href="https://www.npmjs.com/package/@bond-labs-hq/bond"><img alt="npm" src="https://img.shields.io/npm/v/@bond-labs-hq/bond?label=npm&color=0ea5e9"></a>
   <img alt="Linux, macOS y Windows" src="https://img.shields.io/badge/Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-555?logo=linux&logoColor=white">
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/github/license/bond-labs-hq/bond?color=22c55e"></a>
-  <a href="https://josecorral.dev/bond/"><img alt="Documentación" src="https://img.shields.io/badge/docs-josecorral.dev%2Fbond-2dd4bf"></a>
+  <a href="https://bond-labs-hq.github.io/bond-docs/"><img alt="Documentación" src="https://img.shields.io/badge/docs-bond--docs-2dd4bf"></a>
 </p>
 
 **bond** es una CLI para trabajar con varios agentes de código a la vez: pi, Claude Code, Codex,
@@ -24,9 +24,9 @@ Copilot CLI, opencode, Crush y Antigravity, coordinados con
 **[Herdr](https://herdr.dev)**. Ninguno es obligatorio: basta con tener uno.
 
 <p align="center">
-  <a href="https://josecorral.dev/bond/whats-new"><img alt="El modo hub en acción: un orquestador pi reparte un hola mundo entre un frontend React y un backend Express, un agente por repo" src="assets/hub-demo.webp" width="900"></a>
+  <a href="https://bond-labs-hq.github.io/bond-docs/novedades"><img alt="El modo hub en acción: un orquestador pi reparte un hola mundo entre un frontend React y un backend Express, un agente por repo" src="assets/hub-demo.webp" width="900"></a>
   <br>
-  <sub><b>Nuevo en 1.10.0, el modo hub:</b> un orquestador pi reparte una historia entre un frontend y un backend, un agente por repo. <a href="https://josecorral.dev/bond/whats-new">Vídeo completo y novedades →</a></sub>
+  <sub><b>Nuevo en 1.10.0, el modo hub:</b> un orquestador pi reparte una historia entre un frontend y un backend, un agente por repo. <a href="https://bond-labs-hq.github.io/bond-docs/novedades">Vídeo completo y novedades →</a></sub>
 </p>
 
 ## En tres comandos
@@ -51,18 +51,19 @@ bond            # cada día, dentro del repo: Herdr con el agente por defecto (g
 
 ## Documentación
 
-En la web: **[josecorral.dev/bond](https://josecorral.dev/bond/)**, en castellano
-y en [inglés](https://josecorral.dev/bond/en/) (los mismos `docs/` y `docs/en/`, con
-buscador). En el repo:
+En la web: **[bond-labs-hq.github.io/bond-docs](https://bond-labs-hq.github.io/bond-docs/)**, en
+castellano y en [inglés](https://bond-labs-hq.github.io/bond-docs/en/) (con buscador). El site
+vive en su propio repo, [bond-labs-hq/bond-docs](https://github.com/bond-labs-hq/bond-docs); el
+site antiguo de `docs/` ya no está aquí. En el repo:
 
 | Doc | Para qué |
 |---|---|
-| [docs/novedades.md](docs/novedades.md) | Lo nuevo de cada versión; en 1.10.0, el modo hub (con vídeo) |
-| [docs/getting-started.md](docs/getting-started.md) | De cero a trabajar: instalación, setup, primer repo, bucle diario, glosario |
-| [docs/puesto.md](docs/puesto.md) | `bond`, `bond team`, `bond status`: workspaces, agentes, worktrees, equipos |
-| [docs/reference.md](docs/reference.md) | Referencia: cada comando, qué genera para cada agente y por qué |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | Diagnóstico rápido (`bond doctor`) y errores habituales |
-| [docs/plan-v1.md](docs/plan-v1.md) | Hoja de ruta hasta la 1.0 |
+| [Primeros pasos](https://bond-labs-hq.github.io/bond-docs/getting-started) | De cero a trabajar: instalación, setup, primer repo, bucle diario |
+| [Las piezas](https://bond-labs-hq.github.io/bond-docs/piezas) | `bond`, `bond team`, hc y la app Bond: referencia de cada comando |
+| [Novedades](https://bond-labs-hq.github.io/bond-docs/novedades) | Lo nuevo de cada versión |
+| [Troubleshooting](https://bond-labs-hq.github.io/bond-docs/troubleshooting) | Diagnóstico rápido (`bond doctor`) y errores habituales |
+| [CHANGELOG.md](CHANGELOG.md) | Cambios por versión |
+| [docs/decisions/](docs/decisions/) y [docs/plans/](docs/plans/) | La memoria de decisiones y los planes históricos |
 | [CHANGELOG.md](CHANGELOG.md) | Cambios por versión |
 
 ## Instalación
@@ -138,8 +139,8 @@ bond team collect fix/login --repo backend && bond team clean fix/login
 ```
 
 La sesión vive en `hub.toml`, y el `AGENTS.md` del hub lleva un bloque generado con los repos y
-las reglas del hub para el orquestador. Detalle en [Novedades](docs/novedades.md) y en la
-[referencia](docs/reference.md#bond-hub).
+las reglas del hub para el orquestador. Detalle en [Novedades](https://bond-labs-hq.github.io/bond-docs/novedades) y en la
+[referencia de las piezas](https://bond-labs-hq.github.io/bond-docs/piezas).
 
 ## Flujo de trabajo con skills
 
@@ -152,14 +153,14 @@ Salen marcadas `code-context`, `git-conventional-commit` (la usa `/commit`), `pl
 `plan-execute`; son opcionales `issue-refine-github`, `delivery-review-github`,
 `release-prepare-github` (las tres necesitan GitHub), `convention-document` y `plan-team`, que
 ejecuta en paralelo las fases independientes de un plan, una rama de `bond team` por fase. Detalle en
-[docs/reference.md](docs/reference.md#skills-del-catálogo).
+[la referencia de las piezas](https://bond-labs-hq.github.io/bond-docs/piezas).
 
 ## Capa de contexto
 
 Para que el agente entienda un repo leyendo lo mínimo: tools de búsqueda nativas de pi
 (`grep`, `find`, `ls`), la tool `repo_map` (mapa del repo en ~40 líneas), documentación de
 librerías por versión (MCP `context7`), búsqueda web (MCP `duckduckgo`), `ast-grep` y el
-skill `code-context`. Detalle y porqués en [docs/reference.md](docs/reference.md#capa-de-contexto).
+skill `code-context`. Detalle y porqués en [la referencia de las piezas](https://bond-labs-hq.github.io/bond-docs/piezas).
 
 ```bash
 pi mcp list            # comprobar los servidores MCP
@@ -176,7 +177,7 @@ bun scripts/build.mts            # dist/npm/: el paquete de npm (@bond-labs-hq/b
 
 El paquete de npm lleva dentro el catálogo, los skills globales y las Bond Extensions, y los
 extrae la primera vez en `~/.bond/runtime/<versión>/`. CI (`.github/workflows/ci.yml`) comprueba
-tipos, pasa las pruebas, construye el paquete y lo prueba con Node en Linux, macOS y Windows. Hoja de ruta: [docs/plan-v1.md](docs/plan-v1.md).
+tipos, pasa las pruebas, construye el paquete y lo prueba con Node en Linux, macOS y Windows. Hoja de ruta: [docs/plan-v1.md](docs/plan-v1.md) (histórico).
 
 ## Estructura
 
@@ -212,8 +213,8 @@ bond/
 ├── assets/                       # la vista previa animada del README
 ├── extensions/, prompts/, lib/   # Bond Extensions de pi (paquete: package.json → "pi")
 ├── scripts/build.mts             # el paquete de npm
-├── docs/                         # la documentación (también en GitHub Pages)
-├── site/                         # el site de docs/ con VitePress (.github/workflows/pages.yml)
+├── docs/                         # memoria de decisiones (decisions/) y planes históricos (plans/);
+│                                 #   el site de docs vive en bond-labs-hq/bond-docs
 └── .github/workflows/ci.yml      # compila y prueba en Linux, macOS y Windows
 ```
 

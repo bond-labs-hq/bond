@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://josecorral.dev/bond/en/">
+  <a href="https://bond-labs-hq.github.io/bond-docs/en/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-dark.png">
-      <img alt="bond" src="docs/public/logo-light.png" width="420">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+      <img alt="bond" src="assets/logo-light.png" width="420">
     </picture>
   </a>
 </p>
@@ -16,7 +16,7 @@
   <a href="https://www.npmjs.com/package/@bond-labs-hq/bond"><img alt="npm" src="https://img.shields.io/npm/v/@bond-labs-hq/bond?label=npm&color=0ea5e9"></a>
   <img alt="Linux, macOS and Windows" src="https://img.shields.io/badge/Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-555?logo=linux&logoColor=white">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/bond-labs-hq/bond?color=22c55e"></a>
-  <a href="https://josecorral.dev/bond/en/"><img alt="Documentation" src="https://img.shields.io/badge/docs-josecorral.dev%2Fbond-2dd4bf"></a>
+  <a href="https://bond-labs-hq.github.io/bond-docs/en/"><img alt="Documentation" src="https://img.shields.io/badge/docs-bond--docs-2dd4bf"></a>
 </p>
 
 **bond** is a CLI for working with several coding agents at once: pi, Claude Code, Codex,
@@ -24,9 +24,9 @@ Copilot CLI, opencode, Crush y Antigravity, coordinated with
 **[Herdr](https://herdr.dev)**. None of them is required: one is enough.
 
 <p align="center">
-  <a href="https://josecorral.dev/bond/en/whats-new"><img alt="Hub mode in action: a pi orchestrator splits a hello world between a React frontend and an Express backend, one agent per repo" src="assets/hub-demo.webp" width="900"></a>
+  <a href="https://bond-labs-hq.github.io/bond-docs/en/novedades"><img alt="Hub mode in action: a pi orchestrator splits a hello world between a React frontend and an Express backend, one agent per repo" src="assets/hub-demo.webp" width="900"></a>
   <br>
-  <sub><b>New in 1.10.0, hub mode:</b> a pi orchestrator splits a story between a frontend and a backend, one agent per repo. <a href="https://josecorral.dev/bond/en/whats-new">Full video and what's new →</a></sub>
+  <sub><b>New in 1.10.0, hub mode:</b> a pi orchestrator splits a story between a frontend and a backend, one agent per repo. <a href="https://bond-labs-hq.github.io/bond-docs/en/novedades">Full video and what's new →</a></sub>
 </p>
 
 ## In three commands
@@ -51,18 +51,19 @@ bond            # every day, inside the repo: Herdr with the default agent (gru)
 
 ## Documentation
 
-On the web: **[josecorral.dev/bond/en](https://josecorral.dev/bond/en/)**, in English and in
-[Spanish](https://josecorral.dev/bond/) (the same `docs/en/` and `docs/`, with search). In the
-repo:
+On the web: **[bond-labs-hq.github.io/bond-docs](https://bond-labs-hq.github.io/bond-docs/)**, in
+Spanish and [English](https://bond-labs-hq.github.io/bond-docs/en/) (with search). The site lives
+in its own repo, [bond-labs-hq/bond-docs](https://github.com/bond-labs-hq/bond-docs); the old
+`docs/` site here is gone. In the repo:
 
 | Doc | What for |
 |---|---|
-| [docs/en/whats-new.md](docs/en/whats-new.md) | What is new in each release; in 1.10.0, hub mode (with video) |
-| [docs/en/getting-started.md](docs/en/getting-started.md) | From zero to working: install, setup, first repo, daily loop, glossary |
-| [docs/en/workstation.md](docs/en/workstation.md) | `bond`, `bond team`, `bond status`: workspaces, agents, worktrees, teams |
-| [docs/en/reference.md](docs/en/reference.md) | Reference: every command, what it generates for each agent and why |
-| [docs/en/troubleshooting.md](docs/en/troubleshooting.md) | Quick diagnosis (`bond doctor`) and common errors |
+| [Getting started](https://bond-labs-hq.github.io/bond-docs/en/getting-started) | From zero to working: install, setup, first repo, daily loop |
+| [The pieces](https://bond-labs-hq.github.io/bond-docs/en/piezas) | `bond`, `bond team`, hc and the Bond app: reference of every command |
+| [What's new](https://bond-labs-hq.github.io/bond-docs/en/novedades) | What is new in each release |
+| [Troubleshooting](https://bond-labs-hq.github.io/bond-docs/en/troubleshooting) | Quick diagnosis (`bond doctor`) and common errors |
 | [CHANGELOG.md](CHANGELOG.md) | Changes per release (in Spanish) |
+| [docs/decisions/](docs/decisions/) and [docs/plans/](docs/plans/) | The decision memory and the historical plans |
 
 ## Install
 
@@ -138,8 +139,8 @@ bond team collect fix/login --repo backend && bond team clean fix/login
 ```
 
 The session lives in `hub.toml`, and the hub's `AGENTS.md` carries a generated block with the
-repos and the hub's rules for the orchestrator. Details in [What's new](docs/en/whats-new.md) and
-in the [reference](docs/en/reference.md#bond-hub).
+repos and the hub's rules for the orchestrator. Details in [What's new](https://bond-labs-hq.github.io/bond-docs/en/novedades) and
+in the [reference](https://bond-labs-hq.github.io/bond-docs/en/piezas).
 
 ## Workflow with skills
 
@@ -152,14 +153,14 @@ refine the issue → plan in phases → run a phase → commit → PR → releas
 come selected; `issue-refine-github`, `delivery-review-github`, `release-prepare-github` (all
 three need GitHub), `convention-document` and `plan-team` are optional. `plan-team` runs the
 independent phases of a plan in parallel, one `bond team` branch per phase. Details in
-[docs/en/reference.md](docs/en/reference.md#catalog-skills).
+[the pieces reference](https://bond-labs-hq.github.io/bond-docs/en/piezas).
 
 ## Context layer
 
 So that the agent understands a repo by reading as little as possible: pi's native search tools
 (`grep`, `find`, `ls`), the `repo_map` tool (a map of the repo in ~40 lines), library docs by
 version (`context7` MCP), web search (`duckduckgo` MCP), `ast-grep` and the `code-context` skill.
-Details and reasons in [docs/en/reference.md](docs/en/reference.md#context-layer).
+Details and reasons in [the pieces reference](https://bond-labs-hq.github.io/bond-docs/en/piezas).
 
 ```bash
 pi mcp list            # check the MCP servers
@@ -213,8 +214,8 @@ bond/
 ├── assets/                       # the README's animated preview
 ├── extensions/, prompts/, lib/   # pi's Bond Extensions (package: package.json → "pi")
 ├── scripts/build.mts             # the npm package
-├── docs/                         # the documentation, docs/en/ in English (also on GitHub Pages)
-├── site/                         # the docs/ site with VitePress (.github/workflows/pages.yml)
+├── docs/                         # decision memory (decisions/) and historical plans (plans/);
+│                                 #   the docs site lives in bond-labs-hq/bond-docs
 └── .github/workflows/ci.yml      # builds and tests on Linux, macOS and Windows
 ```
 

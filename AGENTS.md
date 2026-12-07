@@ -18,16 +18,20 @@ npm ci --ignore-scripts          # dependencias
 bin/bond <comando>               # bond desde el código (Node >= 22.18)
 npm run typecheck && bun test    # tipos y pruebas: lo mismo que CI
 bun scripts/build.mts            # el paquete de npm en dist/npm/ para probar
-(cd site && npm ci --ignore-scripts && npm run build)  # el site de docs/ (GitHub Pages)
 ```
+
+El site de la documentación ya no vive aquí: está en
+[bond-labs-hq/bond-docs](https://github.com/bond-labs-hq/bond-docs)
+(https://bond-labs-hq.github.io/bond-docs/). En este repo solo quedan la memoria de decisiones
+(`docs/decisions/`) y los planes históricos (`docs/plans/`).
 
 - **Código**: TypeScript en `cli/` (`.mts`), sin paso de compilación para ejecutarlo. Pruebas en
   `test/` con `bun test`. CI las pasa en Linux, macOS y Windows: cuida las rutas (`/` en lo que
   se guarda), los `.cmd`/`.exe` y los symlinks en Windows.
 - **Idioma**: mensajes de la CLI, comentarios, documentación, CHANGELOG y PRs en español.
   Commits en inglés. Las skills del catálogo, en inglés.
-- **Cambios de comportamiento**: entrada en `## Sin publicar` del `CHANGELOG.md` y, si cambia
-  un comando, su ayuda y `docs/reference.md`.
+- **Cambios de comportamiento**: entrada en `## Sin publicar` del `CHANGELOG.md`; si cambia un
+  comando, su ayuda y la referencia en el site de bond-docs (PR allí).
 - **PRs**: contra `main`, se fusionan con rebase (historial lineal).
 - **Catálogo** (`catalog/`): lo que `bond init` instala en un repo. Cada skill es una carpeta en
   `catalog/skills/` con su entrada en `catalog/catalog.toml` (`summary` y, si es opcional,
