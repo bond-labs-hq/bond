@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 1.19.0
 
 - `bond setup` instala el paquete pi `pi-clear` (comandos `/clear` y `/c`: borra el contexto
   de la conversación y arranca una sesión nueva con recarga en caliente) en el ámbito personal
