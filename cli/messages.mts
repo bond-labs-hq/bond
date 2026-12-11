@@ -41,7 +41,7 @@ Configura bond en esta máquina (una vez; se puede repetir para cambiar algo):
      compatibles con OpenAI). Las claves se guardan en ~/.bond/keys (permisos 600).
   3. Agentes: con cuáles trabajar (de los instalados; hace falta al menos uno) y cuál por
      defecto.
-  4. Aplica: modelos en cada agente, sugerencias de prompt en pi, integraciones de Herdr,
+  4. Aplica: modelos en cada agente, sugerencias de prompt y /clear en pi, integraciones de Herdr,
      skills globales y tus instrucciones (~/.bond/AGENTS.md) en cada agente (en
      Antigravity, en un plugin global: ~/.gemini/config/plugins/bond).
 
@@ -74,6 +74,8 @@ Configura bond en esta máquina (una vez; se puede repetir para cambiar algo):
 	"setup.suggestions_on": "pi: sugerencias de prompt con {model}",
 	"setup.suggestions_off": "desactivadas",
 	"setup.suggestions_pkg_missing": "(paquete sin instalar)",
+	"setup.clear_on": "pi: comandos /clear y /c (paquete pi-clear)",
+	"setup.clear_missing": "pi: /clear y /c sin instalar (pi-clear)",
 	// ---- bond setup: resumen final ----
 	"setup.summary": `  {logo}
 
@@ -236,7 +238,7 @@ Sets bond up on this machine (once; rerun it to change anything):
      OpenAI-compatible). Keys are stored in ~/.bond/keys (permissions 600).
   3. Agents: which ones to work with (from those installed; at least one is required) and
      which one by default.
-  4. Apply: models in each agent, prompt suggestions in pi, Herdr integrations, global
+  4. Apply: models in each agent, prompt suggestions and /clear in pi, Herdr integrations, global
      skills and your instructions (~/.bond/AGENTS.md) in each agent (in Antigravity, in a
      global plugin: ~/.gemini/config/plugins/bond).
 
@@ -269,6 +271,8 @@ Sets bond up on this machine (once; rerun it to change anything):
 	"setup.suggestions_on": "pi: prompt suggestions with {model}",
 	"setup.suggestions_off": "off",
 	"setup.suggestions_pkg_missing": "(package not installed)",
+	"setup.clear_on": "pi: /clear and /c commands (pi-clear package)",
+	"setup.clear_missing": "pi: /clear and /c not installed (pi-clear)",
 	// ---- bond setup: final summary ----
 	"setup.summary": `  {logo}
 

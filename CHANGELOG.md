@@ -1,5 +1,12 @@
 # Cambios
 
+## Sin publicar
+
+- `bond setup` instala el paquete pi `pi-clear` (comandos `/clear` y `/c`: borra el contexto
+  de la conversación y arranca una sesión nueva con recarga en caliente) en el ámbito personal
+  de pi, con la versión fijada. Idempotente: si ya está declarado no se reinstala; si falla la
+  instalación, aviso y el setup continúa.
+
 ## 1.18.0
 
 - `bond app` usa el orquestador como `bond-orchestrator` (paquete npm `@bond-labs-hq/bond-orchestrator`) y abre Bond, la app de escritorio que ya trae el layout `bond`, sus mods y temas: deja de ejecutar el paso de instalación de layout y mods, y la opción `--token-file` desaparece. `--home` es la carpeta de Bond (`~/.config/bond-app`).
