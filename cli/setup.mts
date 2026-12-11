@@ -91,6 +91,12 @@ export async function setup(args: string[]): Promise<void> {
 		for (const n of s.notes) warn(n);
 		suggestionsLine = s.enabled ? `${s.model}${s.installed ? "" : t("setup.suggestions_pkg_missing")}` : t("setup.suggestions_off");
 		if (s.enabled) log(t("setup.suggestions_on", { model: s.model ?? "" }));
+		// /clear y /c en pi: el paquete pi-clear borra el contexto y arranca sesión nueva.
+		const { applyClearContext } = await import("./pi-packages.mts");
+		const c = applyClearContext();
+		for (const n of c.notes) warn(n);
+		if (c.installed) log(t("setup.clear_on"));
+		else warn(t("setup.clear_missing"));
 	}
 	if (herdr) herdrSkill();
 	const agy = agents.includes("agy");
