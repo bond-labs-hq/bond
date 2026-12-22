@@ -71,17 +71,24 @@ export function hcGet(terminalOrName: string): HcTerminal | undefined {
 
 /**
  * Arranca un comando/agente en una terminal en segundo plano.
- * Usa --bg --keep --no-parent para que no muera con el proceso que lo lanza y se mantenga viva.
+ * Los delegados de un loop local cuelgan de Gru y reciben el canal privado de ese run.
  */
 export function hcRun(opts: {
+	agent: string;
 	name: string;
 	cwd: string;
 	argv: string[];
 	labels?: Record<string, string>;
-}): { address: string; name?: string } {
-	const labelArgs = opts.labels ? Object.entries(opts.labels).flatMap(([k, v]) => ["--label", `${k}=${v}`]) : [];
+}, env = process.env): { address: string; name?: string } {
+	const { BOND_APP_LOOP_LAUNCHER: launcher, BOND_APP_RUN_ID: runId, HC_TERMINAL_ID: terminal } = env;
+	const local = isBondApp(env) && launcher && runId && terminal && env.BOND_AGENT?.endsWith("/gru");
+	const identity = `${opts.agent}/${opts.name}`;
+	const argv = local ? [launcher, identity, runId, ...opts.argv] : ["env", `BOND_AGENT=${identity}`, ...opts.argv];
+	const parent = local ? ["--parent", terminal] : ["--no-parent"];
+	const labels = local ? { ...opts.labels, "bond.run": runId, "bond.agent": opts.agent } : opts.labels;
+	const labelArgs = Object.entries(labels ?? {}).flatMap(([k, v]) => ["--label", `${k}=${v}`]);
 	const res = hc<{ address?: string; name?: string }>(
-		["run", "--bg", "--keep", "--no-parent", "--name", opts.name, "--cwd", opts.cwd, ...labelArgs, "--", ...opts.argv],
+		["run", "--bg", "--keep", ...parent, "--name", opts.name, "--cwd", opts.cwd, ...labelArgs, "--", ...argv],
 		30_000,
 	);
 	if (!res.address) throw new Error("hc run no devolvió address");

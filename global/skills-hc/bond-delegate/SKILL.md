@@ -31,7 +31,10 @@ herramienta de shell: no hay tools de hc.
    Libre = no está en `hc ls --json` (`.terminals[].name`); si están todos, `minion-<n>` con
    el primer `n` (desde 2) libre. El rol no va en el nombre: va en la etiqueta `role` (paso 5).
 4. En hc cada agente corre en su propia terminal (`hc run --bg`): no hay paneles hermanos ni división de pantalla.
-5. Arranca el agente en una terminal en segundo plano:
+5. Si eres Gru y `BOND_APP_LOOP_LAUNCHER` está definido, arranca al delegado con el canal local del ticket
+   y tu terminal como padre. Sustituye el nombre, el tipo de agente y el rol en esta orden.
+   `hc run --bg --keep --parent "$HC_TERMINAL_ID" --name <nombre> --label role=<rol> --label "bond.run=$BOND_APP_RUN_ID" --label bond.agent=<tipo> --cwd "$PWD" -- "$BOND_APP_LOOP_LAUNCHER" <tipo>/<nombre> "$BOND_APP_RUN_ID" <ejecutable> [args]`.
+   En las demás sesiones usa la orden habitual en segundo plano.
    `hc run --bg --keep --no-parent --name <nombre> --label role=<rol> --cwd "$PWD" -- <ejecutable> [args]`.
    Si el kind es `agy` y no está en el PATH sino en `~/.local/bin`, usa `"$HOME/.local/bin/agy"`; y sin
    otros argumentos del usuario, `--dangerously-skip-permissions`.
