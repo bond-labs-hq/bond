@@ -180,6 +180,16 @@ describe("D-BB / C1 / C2: transporte hc en bond tras BOND_APP", () => {
 	});
 
 	describe("C2: con BOND_APP=1 delegación vía hc (run --bg, read, prompt/send, wait, kill)", () => {
+		test("el delegado de un loop Dockerless conserva el padre, el run y su propia identidad", () => {
+			delegateStart({ name: "kevin", agent: "pi", cwd: "/tmp/work" }, {
+				BOND_APP: "1", BOND_APP_LOOP_LAUNCHER: "/tmp/loop-agent", BOND_APP_RUN_ID: "run1",
+				HC_TERMINAL_ID: "t5", BOND_AGENT: "codex/gru",
+			});
+			const [call] = readHcCalls();
+			expect(call).toContain("--parent t5 --name kevin");
+			expect(call).toContain("--label bond.run=run1 --label bond.agent=pi -- /tmp/loop-agent pi/kevin run1");
+		});
+
 		test("delegateStart invoca hc run --bg --keep --no-parent sin tocar herdr", () => {
 			const res = delegateStart({ name: "rev-hc", agent: "pi", cwd: "/tmp/work" }, { BOND_APP: "1" });
 			expect(res.name).toBe("rev-hc");

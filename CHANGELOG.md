@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin publicar
+
+- En tickets Dockerless con modo loop, los agentes de `bond team` y `bond-delegate` abiertos por Gru se vinculan a su terminal y al canal de preguntas del ticket.
+
 ## 1.19.0
 
 - `bond setup` instala el paquete pi `pi-clear` (comandos `/clear` y `/c`: borra el contexto
