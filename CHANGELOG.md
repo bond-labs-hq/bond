@@ -1,6 +1,8 @@
 # Cambios
 
-## Sin publicar
+## 1.19.1
+
+Al trabajar sin Docker, puedes abrir un delegado desde Gru y seguir la conversación en el mismo ticket.
 
 - En tickets Dockerless con modo loop, los agentes de `bond team` y `bond-delegate` abiertos por Gru se vinculan a su terminal y al canal de preguntas del ticket.
 
